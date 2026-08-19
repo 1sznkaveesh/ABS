@@ -1,0 +1,41 @@
+cff-version: 1.2.0
+message: "Research archive. A mechanistic characterization study built on ABS (RSS 2024); this is a negative/mechanistic result, not a method claim."
+title: "The Safety--Utility Trade-off of Online Adaptation of a Recovery-Switching Value Function (ABS)"
+type: software
+authors:
+  - given-names: Kaveesh
+    family-names: ""
+date-released: "2026-08-19"
+license: CC-BY-NC-4.0
+keywords:
+  - reinforcement learning
+  - legged locomotion
+  - safety
+  - reach-avoid
+  - value function
+  - distribution shift
+  - online adaptation
+  - mechanistic study
+references:
+  - type: article
+    title: "Agile But Safe: Learning Collision-Free High-Speed Driving"
+    authors:
+      - family-names: "He"
+      - family-names: "Zhang"
+      - family-names: "Xiao"
+      - family-names: "Lin"
+      - family-names: "Fan"
+      - family-names: "Zhang"
+      - family-names: "Luo"
+      - family-names: "Zhao"
+      - family-names: "Feng"
+    year: 2024
+    note: "RSS 2024; arXiv:2401.17583. Referenced base system reproduced in this archive."
+preferred-citation:
+  type: misc
+  title: "The Safety--Utility Trade-off of Online Adaptation of a Recovery-Switching Value Function (ABS)"
+  authors:
+    - given-names: Kaveesh
+      family-names: ""
+  year: 2026
+  note: "Single-instance case study; reproducibility, provenance, and failure pathway documented in this repository."

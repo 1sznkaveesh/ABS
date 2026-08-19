@@ -1,0 +1,44 @@
+# ===== raw data / tensors (excluded; documented in docs/DATA_AND_ARTIFACT_MANIFEST.md) =====
+data_s1_diag/
+data_s5_diag/
+logs_smoke/
+runlogs/
+*.pt
+*.npz
+*.pth
+!vendor/**/exported/RA/*.pt
+!vendor/**/d1_off_l1e-3_s21/*_round3_full.pt
+!vendor/**/d1_off_l1e-3_s21_s1/*_round3_full.pt
+
+# ===== logs (bulk; curated subset lives in logs/) =====
+*.log
+!logs/*.log
+
+# ===== python =====
+__pycache__/
+*.py[cod]
+.eggs/
+*.egg-info/
+build/
+dist/
+.venv/
+env/
+conda-env/
+
+# ===== editor / OS / misc =====
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*~
+nohup.out
+*.tmp
+
+# ===== git internals of nested checkouts (safety net) =====
+**/.git/
+
+# ===== secrets (safety net; none should exist) =====
+*.pem
+*.key
+.env
