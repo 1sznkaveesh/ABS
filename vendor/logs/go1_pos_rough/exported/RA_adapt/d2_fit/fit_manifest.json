@@ -1,0 +1,29 @@
+{
+  "spec": "ONLINE_RA_EXPERIMENT_SPEC.md section 3",
+  "sources": [
+    {
+      "file": "diag_s5_s21.pt",
+      "sha256": "6e8c8d43da1767541db4e1fd633ccbaf9fceb3b7a218afbf4a7b321206f60bfc",
+      "n_pairs": 6716000
+    },
+    {
+      "file": "diag_s5_s22.pt",
+      "sha256": "70191b17971760452fa5abf4e6c42477be02e2d75677e2375ec603d58f2542f3",
+      "n_pairs": 6753000
+    }
+  ],
+  "p_thr": 0.2,
+  "unnecessary_budget": 0.3,
+  "n_pairs_total": 13469000,
+  "d2a": {
+    "tau": -0.1839599609375,
+    "false_safe_rate_at_tau": 0.7029360967184801,
+    "unnecessary_rate_at_tau": 0.2974922598573359
+  },
+  "d2b": {
+    "p_thr": 0.2,
+    "false_safe_rate_at_pthr": 0.998272884283247,
+    "unnecessary_rate_at_pthr": 7.424775331867039e-08,
+    "nbins": 2000
+  }
+}

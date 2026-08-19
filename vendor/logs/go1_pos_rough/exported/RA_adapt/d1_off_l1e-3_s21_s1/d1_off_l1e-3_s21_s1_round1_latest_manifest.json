@@ -1,0 +1,48 @@
+{
+  "run_tag": "d1_off_l1e-3_s21_s1",
+  "round": 1,
+  "lambda_": 0.001,
+  "seed": 21,
+  "target_mode": "canonical",
+  "num_envs": 1000,
+  "round_steps": 45000,
+  "sanity": 0,
+  "recovery_off": true,
+  "replay_path": "/home/kaveesh/New/experiments/ABS/data_s1_diag/replay_iid_2m_off.pt",
+  "replay_sha": "c71a9cf2ab61ffec2f56fbc50f5048de84f9f9c37c4ec49837432e465665962b",
+  "replay_tuples": 2000000,
+  "frozen": {
+    "canonical_ra": "3a08e96909c471dae82e993a0e6ef5e6b89e9792488cfeb81cf6fd7903d97364",
+    "agile": "039e88a38c2d8301695ca1b645affcf6722d18917340fa9102966073e20c640c",
+    "recovery": "ce9aab3205045948d22880f5f7039d8919ba0a3d99ba9eb8c6cfa2877fd7e0a4"
+  },
+  "head0_w_sha": "276725871db3ca92695641a955ab2988751acb20ce50c38800c0981819ac6498",
+  "probe_before": {
+    "probe_mean": -0.6643442511558533,
+    "probe_std": 0.331797331571579,
+    "probe_min": -0.9890322685241699,
+    "probe_max": 0.98799067735672,
+    "std_init": -0.3744969666004181,
+    "std_die": 0.9999467730522156,
+    "std_turn": -0.5822919607162476
+  },
+  "probe_after": {
+    "probe_mean": -0.7854027152061462,
+    "probe_std": 0.35032469034194946,
+    "probe_min": -0.9982497096061707,
+    "probe_max": 0.9939073920249939,
+    "std_init": -0.6580281257629395,
+    "std_die": 0.9999850392341614,
+    "std_turn": -0.7138198018074036
+  },
+  "updates": 2000,
+  "online_loss_mean": 0.3019110955402255,
+  "replay_loss_mean": 0.27223981533255426,
+  "l2_loss_mean": 0.0008129066984143857,
+  "grad_norm_mean": 2.1765377831429245,
+  "head_delta_final": 1.1324169635772705,
+  "online_loss_last": 0.25490182638168335,
+  "replay_loss_last": 0.3097217082977295,
+  "l2_loss_last": 0.001281759818084538,
+  "grad_norm_last": 0.9683643579483032
+}
