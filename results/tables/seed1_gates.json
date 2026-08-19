@@ -1,0 +1,49 @@
+{
+  "spec": "docs/SECOND_INSTANCE_REPLICATION_SPEC.md (frozen 2026-08-18)",
+  "result_source": "docs/SECOND_INSTANCE_REPLICATION_RESULTS.md (2026-08-19), computed by scripts_smoke/d1_repl_analyze.py from the 18 validated held-out eval artifacts (data_s1_diag/eval/)",
+  "instance": "seed-1 (base policy 08_13_12-55-59_baseline_agile_seed1 C2000; canonical RA SHA 3a08e96909c471dae82e993a0e6ef5e6b89e9792488cfeb81cf6fd7903d97364)",
+  "pooled_over_seeds": [23, 24, 25],
+  "gates": [
+    {
+      "id": "G1",
+      "name": "O/O per-step far-goal (S5) false-safe",
+      "metric": "Coff s5_goal_distance fs %",
+      "value": 0.0884,
+      "limit": 0.10,
+      "relation": "<=",
+      "verdict": "PASS"
+    },
+    {
+      "id": "G2",
+      "name": "O/O per-step everyday (IID) false-safe",
+      "metric": "Coff iid fs %",
+      "value": 0.6192,
+      "limit": 0.20,
+      "relation": ">=",
+      "verdict": "PASS"
+    },
+    {
+      "id": "G3",
+      "name": "O/O fitted-threshold everyday (IID) false-safe",
+      "metric": "Ctau iid fs %",
+      "value": 0.0322,
+      "limit": 0.20,
+      "relation": ">=",
+      "verdict": "FAIL"
+    }
+  ],
+  "verdict": "REPLICATION NOT CONFIRMED",
+  "verdict_rule": "All three gates must PASS for YES (predeclared AND-gate, spec section 6/11). G3 fails robustly across all three held-out seeds (0.0255 / 0.0324 / 0.0388).",
+  "consequence": "Project closes as a single-instance case study (seed-0). Per-seed G1 S5 values 0.0864/0.0554/0.1234 straddle the 0.10% limit; G1 pooled PASS is near-margin.",
+  "fitted_threshold": {
+    "tau": -0.5751953125,
+    "calibration_seeds": [21, 22],
+    "calibration_pairs": 18996000,
+    "collision_rate": 0.00037,
+    "false_safe_at_tau_calibration": 0.3441,
+    "unnecessary_rate_at_tau": 0.2999,
+    "budget": 0.30,
+    "head_sha": "920962307a459574",
+    "manifest": "exported/RA_adapt/d2_fit_oo_s1/fit_oo_manifest.json"
+  }
+}

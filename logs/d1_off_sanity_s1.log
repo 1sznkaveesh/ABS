@@ -1,0 +1,155 @@
+Importing module 'gym_38' (/home/kaveesh/miniconda3/envs/abs/lib/python3.8/site-packages/isaacgym/_bindings/linux-x86_64/gym_38.so)
+Setting GYM_USD_PLUG_INFO_PATH to /home/kaveesh/miniconda3/envs/abs/lib/python3.8/site-packages/isaacgym/_bindings/linux-x86_64/usd/plugInfo.json
+PyTorch version 2.2.2+cu121
+Device count 1
+/home/kaveesh/miniconda3/envs/abs/lib/python3.8/site-packages/isaacgym/_bindings/src/gymtorch
+Using /home/kaveesh/.cache/torch_extensions/py38_cu121 as PyTorch extensions root...
+Emitting ninja build file /home/kaveesh/.cache/torch_extensions/py38_cu121/gymtorch/build.ninja...
+Building extension module gymtorch...
+Allowing ninja to set a default number of workers... (overridable by setting the environment variable MAX_JOBS=N)
+ninja: no work to do.
+Not connected to PVD
++++ Using GPU PhysX
+Physics Engine: PhysX
+Physics Device: cuda:0
+GPU Pipeline: enabled
+[D1] frozen SHAs ok: {'canonical_ra': '3a08e96909c4', 'agile': '039e88a38c2d', 'recovery': 'ce9aab320504'}
+[D1] RECOVERY_OFF: recovery execution disabled in online rollouts
+[D1] round 1 seed 21 lambda 1e-03 steps 2000 tag d1_off_sanity_s1 SANITY=1
+train RA: True ;test RA: True
+difficulty: hard
+[D1] commands.ranges.pos_1 -> [9.0, 11.0] (adaptation region)
+Setting seed: 21
+generating randomized terrains 0 / 9     generating randomized terrains 1 / 9     generating randomized terrains 2 / 9     generating randomized terrains 3 / 9     generating randomized terrains 4 / 9     generating randomized terrains 5 / 9     generating randomized terrains 6 / 9     generating randomized terrains 7 / 9     generating randomized terrains 8 / 9     
+ generated all randomized terrains!
+'train_cfg' provided -> Ignoring 'name=go1_pos_rough'
+Actor MLP: Sequential(
+  (0): Linear(in_features=61, out_features=512, bias=True)
+  (1): ELU(alpha=1.0)
+  (2): Linear(in_features=512, out_features=256, bias=True)
+  (3): ELU(alpha=1.0)
+  (4): Linear(in_features=256, out_features=128, bias=True)
+  (5): ELU(alpha=1.0)
+  (6): Linear(in_features=128, out_features=12, bias=True)
+)
+Critic MLP: Sequential(
+  (0): Linear(in_features=61, out_features=512, bias=True)
+  (1): ELU(alpha=1.0)
+  (2): Linear(in_features=512, out_features=256, bias=True)
+  (3): ELU(alpha=1.0)
+  (4): Linear(in_features=256, out_features=128, bias=True)
+  (5): ELU(alpha=1.0)
+  (6): Linear(in_features=128, out_features=1, bias=True)
+)
+Loading model from: /home/kaveesh/New/experiments/ABS/repo/training/legged_gym/logs/go1_pos_rough/08_13_12-55-59_baseline_agile_seed1/model_2000.pt
+
+Loaded policy from: /home/kaveesh/New/experiments/ABS/repo/training/legged_gym/logs/go1_pos_rough/08_13_12-55-59_baseline_agile_seed1/model_2000.pt
+
+[D1] loaded RA from /home/kaveesh/New/experiments/ABS/repo/training/legged_gym/logs/go1_pos_rough/exported/RA/08_13_12-55-59_baseline_agile_seed1model_2000_ra.pt
+loaded value from /home/kaveesh/New/experiments/ABS/repo/training/legged_gym/logs/go1_pos_rough/exported/RA/08_13_12-55-59_baseline_agile_seed1model_2000_ra.pt
+loaded recovery policy from /home/kaveesh/New/experiments/ABS/repo/training/legged_gym/resources/policy/recover_v4_twist.pt
+[D1] trainable params: 65
+weight of end 1.000 total_n_fail 348 total_n_reach 1580 gamma 0.999999
+value RA loss 1.5302, false safe rate 0.11 in 396, false reach rate 0.00 in 368213, standard values init -0.37 die 1.00 turn -0.58, step 1020   
+weight of end 1.000 total_n_fail 372 total_n_reach 1613 gamma 0.999999
+value RA loss 1.2995, false safe rate 0.11 in 423, false reach rate 0.00 in 370864, standard values init -0.40 die 1.00 turn -0.60, step 1040   
+weight of end 1.000 total_n_fail 399 total_n_reach 1639 gamma 0.999999
+value RA loss 1.2086, false safe rate 0.12 in 450, false reach rate 0.00 in 373009, standard values init -0.43 die 1.00 turn -0.61, step 1060   
+weight of end 1.000 total_n_fail 406 total_n_reach 1671 gamma 0.999999
+value RA loss 1.0555, false safe rate 0.13 in 457, false reach rate 0.00 in 374714, standard values init -0.45 die 1.00 turn -0.63, step 1080   
+weight of end 1.000 total_n_fail 404 total_n_reach 1683 gamma 0.999999
+value RA loss 1.0500, false safe rate 0.13 in 454, false reach rate 0.00 in 376648, standard values init -0.48 die 1.00 turn -0.64, step 1100   
+weight of end 1.000 total_n_fail 380 total_n_reach 1691 gamma 0.999999
+value RA loss 1.0205, false safe rate 0.13 in 426, false reach rate 0.00 in 380686, standard values init -0.49 die 1.00 turn -0.66, step 1120   
+weight of end 1.000 total_n_fail 359 total_n_reach 1697 gamma 0.999999
+value RA loss 0.7630, false safe rate 0.13 in 401, false reach rate 0.00 in 387733, standard values init -0.51 die 1.00 turn -0.67, step 1140   
+weight of end 1.000 total_n_fail 346 total_n_reach 1711 gamma 0.999999
+value RA loss 0.7610, false safe rate 0.14 in 386, false reach rate 0.00 in 397222, standard values init -0.53 die 1.00 turn -0.68, step 1160   
+weight of end 1.000 total_n_fail 319 total_n_reach 1717 gamma 0.999999
+value RA loss 0.6818, false safe rate 0.15 in 358, false reach rate 0.00 in 407842, standard values init -0.54 die 1.00 turn -0.69, step 1180   
+weight of end 1.000 total_n_fail 319 total_n_reach 1724 gamma 0.999999
+value RA loss 0.6564, false safe rate 0.16 in 359, false reach rate 0.00 in 418247, standard values init -0.56 die 1.00 turn -0.70, step 1200   
+weight of end 1.000 total_n_fail 314 total_n_reach 1728 gamma 0.999999
+value RA loss 0.8376, false safe rate 0.16 in 353, false reach rate 0.00 in 425898, standard values init -0.57 die 1.00 turn -0.71, step 1220   
+weight of end 1.000 total_n_fail 316 total_n_reach 1731 gamma 0.999999
+value RA loss 0.6889, false safe rate 0.16 in 355, false reach rate 0.00 in 429743, standard values init -0.58 die 1.00 turn -0.72, step 1240   
+weight of end 1.000 total_n_fail 309 total_n_reach 1734 gamma 0.999999
+value RA loss 0.6392, false safe rate 0.17 in 350, false reach rate 0.00 in 430490, standard values init -0.58 die 1.00 turn -0.73, step 1260   
+weight of end 1.000 total_n_fail 307 total_n_reach 1736 gamma 0.999999
+value RA loss 0.5707, false safe rate 0.16 in 349, false reach rate 0.00 in 429960, standard values init -0.59 die 1.00 turn -0.74, step 1280   
+weight of end 1.000 total_n_fail 307 total_n_reach 1738 gamma 0.999999
+value RA loss 0.6860, false safe rate 0.17 in 349, false reach rate 0.00 in 429327, standard values init -0.59 die 1.00 turn -0.74, step 1300   
+weight of end 1.000 total_n_fail 307 total_n_reach 1740 gamma 0.999999
+value RA loss 0.5506, false safe rate 0.17 in 349, false reach rate 0.00 in 428864, standard values init -0.61 die 1.00 turn -0.75, step 1320   
+weight of end 1.000 total_n_fail 308 total_n_reach 1745 gamma 0.999999
+value RA loss 0.8568, false safe rate 0.17 in 350, false reach rate 0.00 in 428441, standard values init -0.61 die 1.00 turn -0.76, step 1340   
+weight of end 1.000 total_n_fail 309 total_n_reach 2296 gamma 0.999999
+value RA loss 0.7495, false safe rate 0.17 in 351, false reach rate 0.00 in 421455, standard values init -0.62 die 1.00 turn -0.76, step 1360   
+weight of end 1.000 total_n_fail 308 total_n_reach 2297 gamma 0.999999
+value RA loss 0.4869, false safe rate 0.17 in 351, false reach rate 0.00 in 410005, standard values init -0.62 die 1.00 turn -0.77, step 1380   
+weight of end 1.000 total_n_fail 307 total_n_reach 2298 gamma 0.999999
+value RA loss 0.5496, false safe rate 0.17 in 350, false reach rate 0.00 in 398512, standard values init -0.62 die 1.00 turn -0.77, step 1400   
+weight of end 1.000 total_n_fail 307 total_n_reach 2299 gamma 0.999999
+value RA loss 0.5922, false safe rate 0.17 in 350, false reach rate 0.00 in 386979, standard values init -0.62 die 1.00 turn -0.78, step 1420   
+weight of end 1.000 total_n_fail 310 total_n_reach 2315 gamma 0.999999
+value RA loss 0.7941, false safe rate 0.17 in 356, false reach rate 0.00 in 375221, standard values init -0.61 die 1.00 turn -0.77, step 1440   
+weight of end 1.000 total_n_fail 327 total_n_reach 1575 gamma 0.999999
+value RA loss 0.5570, false safe rate 0.18 in 376, false reach rate 0.00 in 372228, standard values init -0.60 die 1.00 turn -0.77, step 1460   
+weight of end 1.000 total_n_fail 346 total_n_reach 1625 gamma 0.999999
+value RA loss 0.4453, false safe rate 0.17 in 398, false reach rate 0.00 in 374718, standard values init -0.61 die 1.00 turn -0.78, step 1480   
+weight of end 1.000 total_n_fail 360 total_n_reach 1675 gamma 0.999999
+value RA loss 0.5001, false safe rate 0.17 in 413, false reach rate 0.00 in 376228, standard values init -0.59 die 1.00 turn -0.78, step 1500   
+weight of end 1.000 total_n_fail 373 total_n_reach 1718 gamma 0.999999
+value RA loss 0.5092, false safe rate 0.16 in 429, false reach rate 0.00 in 376818, standard values init -0.58 die 1.00 turn -0.78, step 1520   
+weight of end 1.000 total_n_fail 372 total_n_reach 1737 gamma 0.999999
+value RA loss 0.8080, false safe rate 0.16 in 429, false reach rate 0.00 in 376949, standard values init -0.58 die 1.00 turn -0.78, step 1540   
+weight of end 1.000 total_n_fail 368 total_n_reach 1737 gamma 0.999999
+value RA loss 0.5278, false safe rate 0.17 in 422, false reach rate 0.00 in 378132, standard values init -0.57 die 1.00 turn -0.78, step 1560   
+weight of end 1.000 total_n_fail 343 total_n_reach 1727 gamma 0.999999
+value RA loss 0.5337, false safe rate 0.17 in 395, false reach rate 0.00 in 382570, standard values init -0.58 die 1.00 turn -0.79, step 1580   
+weight of end 1.000 total_n_fail 324 total_n_reach 1718 gamma 0.999999
+value RA loss 0.6016, false safe rate 0.17 in 374, false reach rate 0.00 in 389612, standard values init -0.58 die 1.00 turn -0.79, step 1600   
+weight of end 1.000 total_n_fail 313 total_n_reach 1715 gamma 0.999999
+value RA loss 0.5445, false safe rate 0.17 in 362, false reach rate 0.00 in 398194, standard values init -0.59 die 1.00 turn -0.80, step 1620   
+weight of end 1.000 total_n_fail 310 total_n_reach 1713 gamma 0.999999
+value RA loss 0.5428, false safe rate 0.17 in 358, false reach rate 0.00 in 407456, standard values init -0.58 die 1.00 turn -0.80, step 1640   
+weight of end 1.000 total_n_fail 316 total_n_reach 1720 gamma 0.999999
+value RA loss 0.5462, false safe rate 0.16 in 365, false reach rate 0.00 in 415459, standard values init -0.58 die 1.00 turn -0.80, step 1660   
+weight of end 1.000 total_n_fail 316 total_n_reach 1720 gamma 0.999999
+value RA loss 0.5695, false safe rate 0.17 in 365, false reach rate 0.00 in 420409, standard values init -0.59 die 1.00 turn -0.80, step 1680   
+weight of end 1.000 total_n_fail 312 total_n_reach 1723 gamma 0.999999
+value RA loss 0.5447, false safe rate 0.16 in 360, false reach rate 0.00 in 422735, standard values init -0.59 die 1.00 turn -0.80, step 1700   
+weight of end 1.000 total_n_fail 305 total_n_reach 1727 gamma 0.999999
+value RA loss 0.5957, false safe rate 0.16 in 353, false reach rate 0.00 in 423544, standard values init -0.59 die 1.00 turn -0.80, step 1720   
+weight of end 1.000 total_n_fail 295 total_n_reach 1726 gamma 0.999999
+value RA loss 0.4267, false safe rate 0.15 in 342, false reach rate 0.00 in 423829, standard values init -0.57 die 1.00 turn -0.80, step 1740   
+weight of end 1.000 total_n_fail 293 total_n_reach 1726 gamma 0.999999
+value RA loss 0.5976, false safe rate 0.15 in 341, false reach rate 0.00 in 424123, standard values init -0.56 die 1.00 turn -0.80, step 1760   
+weight of end 1.000 total_n_fail 296 total_n_reach 1728 gamma 0.999999
+value RA loss 0.5025, false safe rate 0.15 in 343, false reach rate 0.00 in 424594, standard values init -0.55 die 1.00 turn -0.80, step 1780   
+weight of end 1.000 total_n_fail 296 total_n_reach 2209 gamma 0.999999
+value RA loss 0.6958, false safe rate 0.15 in 343, false reach rate 0.00 in 424051, standard values init -0.54 die 1.00 turn -0.80, step 1800   
+weight of end 1.000 total_n_fail 296 total_n_reach 2208 gamma 0.999999
+value RA loss 0.4837, false safe rate 0.14 in 343, false reach rate 0.00 in 414614, standard values init -0.53 die 1.00 turn -0.80, step 1820   
+weight of end 1.000 total_n_fail 295 total_n_reach 2208 gamma 0.999999
+value RA loss 0.5968, false safe rate 0.14 in 341, false reach rate 0.00 in 405008, standard values init -0.52 die 1.00 turn -0.80, step 1840   
+weight of end 1.000 total_n_fail 295 total_n_reach 2207 gamma 0.999999
+value RA loss 0.5751, false safe rate 0.14 in 341, false reach rate 0.00 in 395432, standard values init -0.51 die 1.00 turn -0.80, step 1860   
+weight of end 1.000 total_n_fail 295 total_n_reach 2211 gamma 0.999999
+value RA loss 0.5765, false safe rate 0.14 in 341, false reach rate 0.00 in 385802, standard values init -0.50 die 1.00 turn -0.80, step 1880   
+weight of end 1.000 total_n_fail 310 total_n_reach 1584 gamma 0.999999
+value RA loss 0.5193, false safe rate 0.13 in 360, false reach rate 0.00 in 377134, standard values init -0.49 die 1.00 turn -0.80, step 1900   
+weight of end 1.000 total_n_fail 327 total_n_reach 1634 gamma 0.999999
+value RA loss 0.6507, false safe rate 0.13 in 382, false reach rate 0.00 in 379644, standard values init -0.46 die 1.00 turn -0.79, step 1920   
+weight of end 1.000 total_n_fail 344 total_n_reach 1689 gamma 0.999999
+value RA loss 0.5891, false safe rate 0.12 in 403, false reach rate 0.00 in 381024, standard values init -0.44 die 1.00 turn -0.79, step 1940   
+weight of end 1.000 total_n_fail 363 total_n_reach 1733 gamma 0.999999
+value RA loss 0.5171, false safe rate 0.13 in 423, false reach rate 0.00 in 381418, standard values init -0.45 die 1.00 turn -0.79, step 1960   
+weight of end 1.000 total_n_fail 376 total_n_reach 1763 gamma 0.999999
+value RA loss 0.6053, false safe rate 0.13 in 434, false reach rate 0.00 in 380879, standard values init -0.43 die 1.00 turn -0.79, step 1980   
+[D1] round 1 complete; saving final checkpoint + manifest
+Loading extension module gymtorch...
+[D1] final ckpt: /home/kaveesh/New/experiments/ABS/repo/training/legged_gym/logs/go1_pos_rough/exported/RA_adapt/d1_off_sanity_s1/d1_off_sanity_s1_round1_full.pt
+[D1] manifest: /home/kaveesh/New/experiments/ABS/repo/training/legged_gym/logs/go1_pos_rough/exported/RA_adapt/d1_off_sanity_s1/d1_off_sanity_s1_round1_full_manifest.json
+[D1] canonical RA SHA verified after round: 3a08e96909c471da
+[D1] DONE

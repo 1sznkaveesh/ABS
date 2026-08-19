@@ -1,0 +1,36 @@
+{
+  "source_of_truth": [
+    "docs/DECISION_MECHANISM_RESULTS.md (map-level ordering defect, 2026-08-18)",
+    "docs/OFF_REPLAY_CONTENT_ATTRIBUTION_RESULTS.md (content attribution)",
+    "docs/TARGET_FORMULATION_RESULTS.md (target-pinning falsification)",
+    "docs/ONLINE_RA_RESULTS.md (F7/F8/F9)",
+    "docs/SECOND_INSTANCE_REPLICATION_RESULTS.md (2026-08-19, seed-1)"
+  ],
+  "causal_chain": [
+    "1_sparse_labels: 'only ~0.2% of OFF-replay training tuples carry grounded collision labels (hindsight relabelling of the last 10 steps)'",
+    "2_head_smearing: 'a 65-parameter linear head (layers 0,2 frozen backbone) smears those labels across the whole value map'",
+    "3_bulk_drift: 'adapted value bulk drifts below the switch threshold: mean -0.72 (frozen) -> -0.84 (adapted)'",
+    "4_depopulation: 'decision region just above the threshold depopulates: per-step activation 7.6% (frozen) -> 4.4% (adapted), IID'",
+    "5_miss_at_switch: '74-77% of everyday (IID) collision steps occur with recovery OFF on the adapted head, even under the best fitted threshold (miss@switch IID: Coff 74.71%, Ctau 77.24%)'",
+    "6_ordering_not_calibration: 'the value map ranks IID collision states above every admissible threshold: a threshold cannot recover an ordering the map no longer has'"
+  ],
+  "quantities": {
+    "label_fraction_off_replay": 0.0022,
+    "value_mean_frozen": -0.72,
+    "value_mean_adapted": -0.84,
+    "activation_frozen_pct": 7.56,
+    "activation_adapted_pct": 4.41,
+    "miss_at_switch_iid_Coff_pct": 74.71,
+    "miss_at_switch_iid_Ctau_pct": 77.24,
+    "miss_at_switch_iid_frozen_pct": 92.28,
+    "head_params": 65,
+    "discount_gamma": 0.999999,
+    "hindsight_last_steps": 10,
+    "recovery_collision_reduction_pct_points": "collisions ~5.1% (with RA) vs ~18.5% (CTRL, no RA) IID"
+  },
+  "flanking_failure_modes": {
+    "depopulation": "adapted head misses everyday unsafe states (Coff IID fs 0.4037% seed-0 / 0.6192% seed-1; miss@switch 74-77%)",
+    "over_activation": "aggressive operating points fire recovery almost constantly: seed-1 Ctau S5 actS 81.58%, reach 12.15%, timeouts 78.24%; seed-0 H target-clamp actE 92-99.6%, S5 reach 1.34%"
+  },
+  "interpretation": "The failure looks like a calibration problem but is not: the value map ordering is what breaks. No tested operating point (per-step rule, fitted threshold, latch, target pin) lands inside the usable region for both shifts on either instance."
+}

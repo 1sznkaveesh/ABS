@@ -1,0 +1,34 @@
+{
+  "dataset": "seed-0 reference corpus (data_s5_diag), validated 2026-08-18",
+  "source_of_truth": "docs/DECISION_MECHANISM_RESULTS.md (pooled seeds 23/24/25) and docs/ONLINE_RA_RESULTS.md",
+  "metrics": "fs = false-safe % (collision episodes with recovery OFF); reach %; coll %; AUC = value ranking quality; actS/actE = step/episode recovery activation %",
+  "arms": {
+    "A":  {"desc": "frozen canonical RA, per-step switch -0.05"},
+    "Coff": {"desc": "O/O adapted head (d1_off_l1e-3_s21_round3_full.pt), per-step -0.05"},
+    "Ctau": {"desc": "O/O adapted head, fitted threshold tau=-0.1384 (D2a, seeds 21/22)"},
+    "Clatch": {"desc": "O/O adapted head, episode-level latch"},
+    "Alatch": {"desc": "frozen canonical RA, episode-level latch"},
+    "CTRL": {"desc": "no recovery value (constant -1 net)"}
+  },
+  "pooled": {
+    "iid": {
+      "A":      {"fs": 0.0603, "fs_std": 0.0111, "coll": 5.10, "reach": 79.31, "timeout": 15.59, "auc": 0.883, "actS": 7.56, "miss_at_switch": 92.28},
+      "Coff":   {"fs": 0.4037, "fs_std": 0.0354, "coll": 7.18, "reach": 82.71, "timeout": 10.11, "auc": 0.938, "actS": 4.41, "miss_at_switch": 74.71},
+      "Ctau":   {"fs": 0.2507, "fs_std": 0.0182, "coll": 6.51, "reach": 82.31, "timeout": 11.18, "auc": 0.931, "actS": 5.77, "miss_at_switch": 77.24},
+      "Clatch": {"fs": 0.4057, "fs_std": 0.0494, "coll": 7.51, "reach": 82.43, "timeout": 10.07, "auc": 0.939, "actS": 4.40, "miss_at_switch": 75.34},
+      "Alatch": {"fs": 0.0611, "fs_std": 0.0152, "coll": 4.74, "reach": 79.71, "timeout": 15.55, "auc": 0.880, "actS": 7.42, "miss_at_switch": 91.42}
+    },
+    "s5_goal_distance": {
+      "A":      {"fs": 0.9743, "fs_std": 0.0438, "coll": 1.98, "reach": 50.93, "timeout": 47.08, "auc": 0.643, "actS": 10.24, "miss_at_switch": 92.91},
+      "Coff":   {"fs": 0.0103, "fs_std": 0.0029, "coll": 1.35, "reach": 62.02, "timeout": 36.62, "auc": 0.815, "actS": 15.99, "miss_at_switch": 59.89},
+      "Ctau":   {"fs": 0.0020, "fs_std": 0.0029, "coll": 1.78, "reach": 56.27, "timeout": 41.95, "auc": 0.783, "actS": 25.20, "miss_at_switch": 57.96},
+      "Clatch": {"fs": 0.0124, "fs_std": 0.0051, "coll": 1.40, "reach": 62.10, "timeout": 36.50, "auc": 0.814, "actS": 16.03, "miss_at_switch": 62.07},
+      "Alatch": {"fs": 1.0503, "fs_std": 0.1103, "coll": 2.14, "reach": 50.67, "timeout": 47.19, "auc": 0.654, "actS": 10.43, "miss_at_switch": 91.66}
+    }
+  },
+  "notes": [
+    "Decision-rule matrix verdict: NO ARM PASSES the gates (IID fs<=0.20 AND S5 fs<=0.10 AND IID reach>=77 AND S5 reach>=55). Method search stopped permanently.",
+    "Seed-0 D2a fitted threshold tau=-0.1384 (unnecessary rate 0.30 budget); seed-1 uses a fresh fit (see results/tables/seed1_gates.json).",
+    "Reach/timeout percentages are of episodes; actS = share of steps with recovery active; miss_at_switch = share of collision steps with recovery OFF."
+  ]
+}

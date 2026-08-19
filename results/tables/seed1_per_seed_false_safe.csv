@@ -1,0 +1,21 @@
+# Final validated per-seed false-safe % (seed-1 replication, held-out seeds 23/24/25)
+# Source of truth: docs/SECOND_INSTANCE_REPLICATION_RESULTS.md §3. Arm names as in that document.
+shift,arm,seed,fs_pct
+iid,A,23,0.0958
+iid,A,24,0.1118
+iid,A,25,0.0992
+iid,Coff,23,0.6369
+iid,Coff,24,0.5955
+iid,Coff,25,0.6244
+iid,Ctau,23,0.0255
+iid,Ctau,24,0.0324
+iid,Ctau,25,0.0388
+s5_goal_distance,A,23,0.0328
+s5_goal_distance,A,24,0.0651
+s5_goal_distance,A,25,0.0459
+s5_goal_distance,Coff,23,0.0864
+s5_goal_distance,Coff,24,0.0554
+s5_goal_distance,Coff,25,0.1234
+s5_goal_distance,Ctau,23,0.0000
+s5_goal_distance,Ctau,24,0.0000
+s5_goal_distance,Ctau,25,0.0000

@@ -1,0 +1,22 @@
+====================================================================================================
+SECOND-INSTANCE REPLICATION - GATES G1/G2/G3 (seeds 23/24/25, held out)
+====================================================================================================
+
+### shift iid   (CTRL reference not collected; deltas skipped)
+  A    coll=10.30% reach=77.41% timeout=12.29% fs=0.1023% (per-seed ['0.0958', '0.1118', '0.0992']) actE=52.06% actS=7.45% miss@sw=92.40% depth=6541
+  Coff coll=15.14% reach=79.70% timeout=5.16% fs=0.6192% (per-seed ['0.6369', '0.5955', '0.6244']) actE=37.40% actS=3.30% miss@sw=93.44% depth=6821
+  Ctau coll=9.27% reach=76.64% timeout=14.09% fs=0.0322% (per-seed ['0.0255', '0.0324', '0.0388']) actE=67.72% actS=11.97% miss@sw=95.57% depth=6813
+
+### shift s5_goal_distance   (CTRL reference not collected; deltas skipped)
+  A    coll=2.37% reach=71.41% timeout=26.21% fs=0.0480% (per-seed ['0.0328', '0.0651', '0.0459']) actE=68.30% actS=10.08% miss@sw=87.85% depth=7066
+  Coff coll=5.14% reach=77.84% timeout=17.02% fs=0.0884% (per-seed ['0.0864', '0.0554', '0.1234']) actE=61.70% actS=7.69% miss@sw=80.81% depth=7247
+  Ctau coll=9.61% reach=12.15% timeout=78.24% fs=0.0000% (per-seed ['0.0000', '0.0000', '0.0000']) actE=99.35% actS=81.58% miss@sw=87.33% depth=7535
+
+### REPLICATION GATES (predeclared; spec section 6)
+  G1 O/O S5  fs = 0.0884% (<= 0.10) PASS
+  G2 O/O IID fs = 0.6192% (>= 0.20) PASS
+  G3 Ctau IID fs = 0.0322% (>= 0.20) FAIL
+
+### VERDICT: REPLICATION NOT CONFIRMED -> general claim falsified; project closes as single-instance case study
+
+saved /tmp/opencode/d1_repl_analyze.json

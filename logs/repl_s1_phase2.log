@@ -1,0 +1,7 @@
+bash: /home/kaveesh/miniconda3/lib/libtinfo.so.6: no version information available (required by bash)
+[2026-08-19 00:55:58] PHASE 2 recovery-OFF IID diags (replay sources, seeds 21/22)
+[2026-08-19 00:55:58]   diag_iid_s21_off_s1.log: SKIP (pool exists; not re-collected)
+  iid_s21: n_steps = 77935  rows = (77936, 1000, 1)
+[2026-08-19 02:25:43]   diag_iid_s22_off_s1.log: SIGTERM cutoff at block 103039 (target 103013); SHA f73a0bc8cddaeff0ac20504fe8ff0897a4f3c9d106ce5237cb6de7947db3c157
+  iid_s22: n_steps = 112497  rows = (112498, 1000, 1)
+[2026-08-19 02:25:47] RUN COMPLETE (phase 2)

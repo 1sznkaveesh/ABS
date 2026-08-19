@@ -1,0 +1,11 @@
+# Final validated results, seed-1 second-instance replication (pooled seeds 23/24/25)
+# Source of truth: docs/SECOND_INSTANCE_REPLICATION_RESULTS.md §3 (2026-08-19, gates computed by scripts_smoke/d1_repl_analyze.py from validated eval artifacts).
+# fs = false-safe = collision episodes with no recovery activation, % of episodes.
+# Arms: A = frozen canonical RA, per-step switch -0.05; Coff = O/O adapted head, per-step -0.05; Ctau = O/O adapted head, fitted threshold tau=-0.5751953125 (fresh seed-1 fit, seeds 21/22 only).
+shift,arm,fs_pct,coll_pct,reach_pct,timeout_pct,actS_pct,miss_at_switch_pct,mean_depth_steps
+iid,A,0.1023,10.30,77.41,12.29,7.45,92.40,6541
+iid,Coff,0.6192,15.14,79.70,5.16,3.30,93.44,6821
+iid,Ctau,0.0322,9.27,76.64,14.09,11.97,95.57,6813
+s5_goal_distance,A,0.0480,2.37,71.41,26.21,10.08,87.85,7066
+s5_goal_distance,Coff,0.0884,5.14,77.84,17.02,7.69,80.81,7247
+s5_goal_distance,Ctau,0.0000,9.61,12.15,78.24,81.58,87.33,7535

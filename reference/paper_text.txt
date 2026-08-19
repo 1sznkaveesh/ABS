@@ -1,0 +1,2311 @@
+
+
+Agile But Safe: Learning Collision-Free High-Speed Legged Locomotion
+
+I Introduction
+
+II Related Works
+
+II-A Agile Legged Locomotion
+
+II-B Legged Collision Avoidance
+
+II-C Safe Reinforcement Learning
+
+II-D Reach-Avoid Problems and Hamilton-Jacobi Analysis
+
+III Overview and Preliminaries
+
+III-A Nomenclature
+
+III-B Problem Formulation
+
+III-B 1 Dynamics
+
+III-B 2 Goal and Policy
+
+III-B 3 Failure Set, Target Set and Reach-Avoid Set
+
+III-B 4 Reach-Avoid Value and Time-Discounted Reach-Avoid Bellman Equation
+
+III-C System Structure
+
+IV Learning Agile Policy
+
+IV-A Observation Space and Action Space
+
+IV-B Rewards
+
+IV-B 1 Penalty Rewards
+
+IV-B 2 Task Rewards
+
+IV-B 3 Regularization Rewards
+
+IV-C Training in Simulation
+
+IV-C 1 Simulator
+
+IV-C 2 Terrains
+
+IV-C 3 Obstacles
+
+IV-C 4 Domain Randomization
+
+IV-C 5 Curriculum
+
+V Learning and Using Reach-Avoid Values
+
+V-A Learning RA Values
+
+V-B Implementation
+
+V-C Using RA Values for Recovery
+
+VI Learning Recovery Policy
+
+VI-A Observation Space and Action Space
+
+VI-B Rewards
+
+VI-C Training in Simulation
+
+VI-C 1 Domain Randomization
+
+VI-C 2 Curriculum
+
+VII Perception
+
+VII-A Data Collection
+
+VII-B Data Augmentation for Sim-to-Real Transfer
+
+VII-C Other Implementation Details
+
+VIII Experiments
+
+VIII-A Baselines
+
+VIII-B Simulation Experiments
+
+VIII-B 1 Quantitative results
+
+VIII-B 2 Example Case
+
+VIII-C Real-World Experiments
+
+VIII-C 1 Hardware setup
+
+VIII-C 2 Results
+
+VIII-C 3 Robustness
+
+IX Extensive Studies and Analyses
+
+IX-A Maximizing Agility
+
+IX-A 1 Goal-Reaching v.s. Velocity-Tracking
+
+IX-A 2 Effects of illusion and ERFI-50 randomization
+
+IX-B Extensive Studies on RA Values
+
+IX-B 1 Selecting safety threshold
+
+IX-B 2 Soft Lipschitz continuity for the failure indicator
+
+IX-B 3 Can RA values shield LAG baseline
+
+IX-C Enhancing Perception Training
+
+IX-D Instant Steering via Commands
+
+IX-E Failure Cases and Limitations
+
+X Conclusion
+
+X-A Training Costs
+
+X-B Obtaining Ray Distances in Simulation
+
+X-C RL Hyperparameters
+
+X-D Explanations for Regularization Terms
+
+[H1] Agile But Safe: Learning Collision-Free
+
+High-Speed Legged Locomotion
+
+Tairan He 1†
+ Chong Zhang 2†  Wenli Xiao 1  Guanqi He 1  Changliu Liu 1  Guanya Shi 1
+
+1 Carnegie Mellon University   2 ETH Zürich   † Equal Contributions
+
+Page: https://agile-but-safe.github.io  Code: https://github.com/LeCAR-Lab/ABS
+
+Abstract
+
+Legged robots navigating cluttered environments must be jointly agile for efficient task execution and safe to avoid collisions with obstacles or humans.
+Existing studies either develop conservative controllers ( < 1.0 absent 1.0 $ < 1.0  m/s) to ensure safety, or focus on agility without considering potentially fatal collisions.
+This paper introduces Agile But Safe (ABS), a learning-based control framework that enables agile and collision-free locomotion for quadrupedal robots.
+ABS involves an agile policy to execute agile motor skills amidst obstacles and a recovery policy to prevent failures, collaboratively achieving high-speed and collision-free navigation.
+The policy switch in ABS is governed by a learned control-theoretic reach-avoid value network, which also guides the recovery policy as an objective function, thereby safeguarding the robot in a closed loop.
+The training process involves the learning of the agile policy, the reach-avoid value network, the recovery policy, and an exteroception representation network, all in simulation.
+These trained modules can be directly deployed in the real world with onboard sensing and computation, leading to high-speed and collision-free navigation in confined indoor and outdoor spaces with both static and dynamic obstacles ( LABEL:fig:firstpage ).
+
+[H2]
+I Introduction
+
+Agile locomotion of legged robots in cluttered environments presents a non-trivial challenge due to the inherent trade-off between agility and safety, and is crucial for real-world applications that require both robustness and efficiency, such as search and rescue  [ 68 ] , disaster response  [ 63 ] , and police robotics  [ 71 ] . Existing works typically exhibit limited agility (velocity  < 1 absent 1 $ < 1  m/s) to ensure safety  [ 38 , 17 , 7 , 23 , 28 , 77 , 12 , 49 , 44 , 83 ] , or focus solely on maximizing agility without considering safety in navigation scenarios  [ 48 , 58 ] . Our work distinguishes itself by achieving high-speed (max velocity  > 3 absent 3 $>3$ > 3  m/s), collision-free quadrupedal locomotion in cluttered environments.
+
+The agility limitations in existing works in the navigation domain stem from varied factors. Regarding the formulation, some decouple locomotion and navigational planning into two subtasks and build hierarchical systems  [ 38 , 17 , 7 , 28 , 49 , 83 ] . Such decoupling not only constrains the controller from the optimal solution  [ 61 ] , but also results in conservative behaviors to ensure safety, thereby limiting the system from fully unleashing the locomotion agility. This work, instead, learns end-to-end controllers that directly output joint-level actions for collision-free locomotion to reach specified goal positions.
+Our approach is inspired by recent works  [ 76 , 54 , 82 , 29 ] where robots learn end-to-end controllers to overcome challenging terrains by integrating locomotion with navigation.
+
+Regarding the controller,
+some works employ model-based methods with simplified models, such as model predictive control (MPC) and barrier functions, for guaranteed safety  [ 23 , 12 , 44 ] . The model mismatch and potential constraint violations such as slippage, together with the online computational burden, limit these controllers from agile motions and stable deployment in the wild  [ 23 , 34 , 41 ] . On the other hand, recent progress of model-free reinforcement learning (RL) in legged locomotion has demonstrated remarkable agile motor skills that model-based controllers have not achieved  [ 48 , 58 , 29 , 41 , 50 , 36 , 86 , 46 , 79 , 11 ] ,
+although potentially unsafe in cluttered environments. We harness the flexibility and agility of model-free RL and further safeguard it using control-theoretic tools.
+
+Named ABS, our framework goes beyond a single RL policy. First, we have a model-free perceptive agile policy that incorporates collision avoidance into locomotion, as presented in Section   IV , enabling our Go1 robot to achieve peak speeds up to 3.1 3.1 $3.1$ 3.1  m/s while being aware of collisions. However, the RL policy does not guarantee safety, so we safeguard the robot with another recovery policy (see Section   VI ) when the agile policy may fail.
+To decide which policy to take control, we use a policy-conditioned reach-avoid (RA) value network to quantify the risk level of the agile policy. This is inspired by [ 30 ] where model-free RA values can be efficiently learned based on the Hamilton-Jacobi reachability theory [ 3 ] .
+The RA value network is trained by a discounted RA Bellman equation, with data collected by the learned agile policy in simulation.
+Beyond being a threshold, the differentiable RA value network also provides gradient information to guide the recovery policy, thus closing the loop, which will be further presented in Section   V .
+
+To get collision avoidance behaviors that can generalize in different scenarios, we use a low-dimensional exteroceptive feature for policy and RA value training: the traveling distances of several rays cast from the robot to obstacles. In order to achieve this, we additionally train an exteroception representation (or ray-prediction) network with simulated data, which maps depth images to ray distances as detailed in Section   VII . By doing so, we achieve robust collision avoidance in high-speed locomotion with onboard sensing and computation.
+
+Briefly, we identify our contributions as follows:
+
+1.
+
+A perceptive agile policy for obstacle avoidance in high-speed locomotion with novel training methods.
+
+2.
+
+A novel control-theoretic data-driven method for RA value estimation conditioned on the learned agile policy.
+
+3.
+
+A dual-policy setup where an agile policy and a recovery policy collaborates for high-speed collision-free locomotion, and the RA values govern the policy switch and guide the recovery policy.
+
+4.
+
+An exteroception representation network that predicts low-dimensional obstacle information for generalizable collision avoidance capability.
+
+5.
+
+Validation of ABS’s superior safety and state-of-the-art agility amidst obstacles indoors and outdoors ( LABEL:fig:firstpage ).
+
+[H2]
+II Related Works
+
+[H3]
+II-A Agile Legged Locomotion
+
+Model-based methods such as MPC use simplified models and handcrafted gaits to enable dynamic legged locomotion  [ 5 , 14 , 15 , 25 , 35 , 26 ] .
+Despite their impressive performance in simulation and under laboratory conditions, these methods struggle in the wild due to model mismatch and unexpected slippage [ 34 , 41 ] . The online computational burden also limits perceptive model-based controllers from agile motions  [ 12 ] .
+
+Recently, RL-based controllers have shown promising results for robust locomotion  [ 76 , 41 , 50 , 24 ] and agile motor skills including high-speed running  [ 32 , 48 , 58 ] , challenging terrain traversal  [ 82 , 29 , 36 , 86 , 11 ] , jumping  [ 42 , 79 ] , and fall recovery  [ 76 , 46 , 72 , 81 ] . However, existing works on agile locomotion mostly study how to achieve fast speeds for racing or skillful motions to overcome challenging terrains. In cluttered environments, these methods necessitate a high-level navigation module for collision avoidance, which is typically conservative and greatly constrains the motion far below the motor limit  [ 73 , 83 ] . In contrast, this paper studies agile collision avoidance for versatile navigation.
+
+[H3]
+II-B Legged Collision Avoidance
+
+Classical methods tackle collision avoidance in legged robots with collision-free motion planning  [ 38 , 17 , 7 ] in the configuration space without considering the robot dynamics, leading to slow and statically stable gaits. MPC-based methods  [ 23 , 12 , 64 , 44 ] integrate planning and control by treating distances to obstacles as optimization constraints. However, they suffer from the aforementioned drawbacks of model-based controllers and slow movements (velocity  < 0.5 absent 0.5 $ < 0.5  m/s).
+
+Learning-based methods are another choice. Some existing works  [ 28 , 57 , 37 , 69 , 83 , 80 ] train RL-based policies that output twist commands to be tracked by the locomotion controller, while the velocity commands are bounded by 1 1 $1$ 1  m/s to ensure safety. However, the decoupling of navigation planning and locomotion control makes high-speed locomotion risky, as the high-level planner is unaware of the low-level tracking error.
+
+Yang et al. [ 77 ] instead provides an end-to-end RL-based solution that maps depth images and proprioceptive data directly to joint actions, but the robot can only walk forward and the velocity is limited to ∼ 0.4 similar-to absent 0.4 $\sim 0.4$ ∼ 0.4  m/s.
+In contrast, our work deploys an end-to-end agile policy for omnidirectional rapid locomotion with collision avoidance, and safeguards the robot with RA values and a recovery policy. To the best of our knowledge, our work is the first to validate collision-free quadruped locomotion with maximum velocity up to 3.1 3.1 $3.1$ 3.1  m/s. Even in tight space with dynamic adversarial obstacles, our system can still reach a peak velocity of 2.5 2.5 $2.5$ 2.5  m/s and an average speed of 1.5 1.5 $1.5$ 1.5  m/s ( LABEL:fig:firstpage (f)).
+
+[H3]
+II-C Safe Reinforcement Learning
+
+There are two main categories of methods to perform safe RL  [ 85 ] : 1) end-to-end methods and 2) hierarchical methods.
+Lagrangian-based methods  [ 53 , 4 , 43 , 65 ] are the most representative end-to-end safe RL methods that solve a primal-dual optimization problem to satisfy safety constraint where the Lagrange multipliers can be optimized along with the policy parameters. However, the constraint is often enforced before convergence, hindering exploration and lowering returns  [ 53 ] .
+
+Hierarchical safe RL methods safeguard unsafe RL actions using structures of underlying dynamics  [ 13 , 78 , 75 ] and control-theoretic safety certificates  [ 10 , 84 , 51 ] . These methods typically build on the assumptions of available dynamics or safety certificate functions before learning, which heavily limits the scalability to high-dimensional complex systems.
+Some recent works learn safety prediction networks (or safety critics) and safety backup policies to safeguard RL when the safety critics indicate the nominal policy is unsafe  [ 66 , 31 ] .
+Nevertheless, these frameworks lack interplay between safety critics and backup policies, relying on the demanding assumption that the backup policy can restore safety without explicit optimization to satisfy the safety critics.
+
+Our approach aligns with the hierarchical methods, yet it stands out with a distinctive strategy. We focus on estimating the reach-avoid values of the agile policy and feed the reach-avoid values’ gradient information back into the system to guide the recovery policy within a closed loop. This innovative approach enables a dynamic and adaptive recovery process. Notably, all our modules are trained in simulation using a model-free approach, enhancing the generalizability and scalability of our method.
+
+[H3]
+II-D Reach-Avoid Problems and Hamilton-Jacobi Analysis
+
+Reach-avoid (RA) problems involve navigating a system to reach a target while avoiding certain undesirable states. Hamilton-Jacobi (HJ) reachability analysis  [ 3 ] solves this problem by analyzing the associated Hamilton-Jacobi partial differential equation, which provides a set of states that the system must stay out of in order to remain safe.
+
+HJ reachability analysis faces computational challenges, which escalate exponentially with the system’s dimensionality  [ 9 ] . Recent learning-based methods  [ 2 ] try to scale HJ reachability analysis to high-dimensional systems by learning value networks that satisfy the associated HJ partial differential equations and constraints. However, they still require explicit system Hamiltonian expression before learning.
+
+Our method builds on another line of works  [ 21 , 30 ] that leverage contraction properties to derive a time-discounted reach-avoid Bellman equation. However, contrary to previous works that learn policy-agnostic RA values during RL training, we instead learn a policy-conditioned RA value network.
+This not only reduces the computational burden by avoiding the identifiability issue of the global RA set but also best suits our trained agile policy.
+Similarly, a concurrent work on neural control barrier functions  [ 60 ] also applies policy-conditioned safety filters to shield complex systems with reduced complexity.
+
+Figure 1: Overview of ABS: (a) There are four trained modules within the ABS framework: 1) Agile Policy (introduced in Section   IV ) is trained to achieve the maximum agility amidst obstacles; 2) Reach-Avoid Value Network (introduced in Section   V ) is trained to predict the RA values conditioned on the agile policy as safety indicators; 3) Recovery Policy (introduced in Section   VI ) is trained to track desired twist commands (2D linear velocity v x c , v y c
+superscript subscript 𝑣 𝑥 𝑐 superscript subscript 𝑣 𝑦 𝑐 $v_{x}^{c},v_{y}^{c}$ italic_v start_POSTSUBSCRIPT italic_x end_POSTSUBSCRIPT start_POSTSUPERSCRIPT italic_c end_POSTSUPERSCRIPT , italic_v start_POSTSUBSCRIPT italic_y end_POSTSUBSCRIPT start_POSTSUPERSCRIPT italic_c end_POSTSUPERSCRIPT and yaw angular velocity ω z c superscript subscript 𝜔 𝑧 𝑐 $\omega_{z}^{c}$ italic_ω start_POSTSUBSCRIPT italic_z end_POSTSUBSCRIPT start_POSTSUPERSCRIPT italic_c end_POSTSUPERSCRIPT ) that lower the RA values; 4) Ray-Prediction Network (introduced in Section   VII ) is trained to predict ray distances as the policies’ exteroceptive inputs given depth images. (b) Illustration of the ABS deployment architecture. The dual policy setup switches between the agile policy and the recovery policy based on the estimated V ^ ^ 𝑉 $\hat{V}$ over^ start_ARG italic_V end_ARG from the RA value network : 1) if V ^ < V threshold ^ 𝑉 subscript 𝑉 threshold $\hat{V} over^ start_ARG italic_V end_ARG < italic_V start_POSTSUBSCRIPT threshold end_POSTSUBSCRIPT , the agile policy is activated to navigate amidst obstacles; 2) if V ^ ≥ V threshold ^ 𝑉 subscript 𝑉 threshold $\hat{V}\geq V_{\text{threshold}}$ over^ start_ARG italic_V end_ARG ≥ italic_V start_POSTSUBSCRIPT threshold end_POSTSUBSCRIPT , the recovery policy is activated to track twist commands that lower the RA values via constrained optimization.
+
+[H2]
+III Overview and Preliminaries
+
+[H3]
+III-A Nomenclature
+
+We present important symbols and abbreviations that are used across this paper in Table   I for reference.
+
+TABLE I: Important Symbols and Abbreviations
+
+Symbol
+
+Meaning
+
+t 𝑡 $t$ italic_t
+
+Time step, converted to time in calculation
+
+s ∈ 𝒮 𝑠 𝒮 $s\in\mathcal{S}$ italic_s ∈ caligraphic_S
+
+State
+
+a ∈ 𝒜 𝑎 𝒜 $a\in\mathcal{A}$ italic_a ∈ caligraphic_A
+
+Action
+
+o ∈ 𝒪 𝑜 𝒪 $o\in\mathcal{O}$ italic_o ∈ caligraphic_O
+
+Observation
+
+T 𝑇 $T$ italic_T
+
+Time horizon or episode length
+
+γ RL subscript 𝛾 RL $\gamma_{\text{RL}}$ italic_γ start_POSTSUBSCRIPT RL end_POSTSUBSCRIPT
+
+Discount factor for reinforcement learning
+
+γ RA subscript 𝛾 RA $\gamma_{\text{RA}}$ italic_γ start_POSTSUBSCRIPT RA end_POSTSUBSCRIPT
+
+Discount factor in reach-avoid Bellman equation
+
+V threshold subscript 𝑉 threshold $V_{\text{threshold}}$ italic_V start_POSTSUBSCRIPT threshold end_POSTSUBSCRIPT
+
+Reach-avoid value threshold equal to − ϵ , ϵ > 0
+italic-ϵ italic-ϵ 0 $-\epsilon,\epsilon>0$ - italic_ϵ , italic_ϵ > 0
+
+ζ ⁢ ( ⋅ ) 𝜁 ⋅ $\zeta(\cdot)$ italic_ζ ( ⋅ )
+
+Function indicating failures
+
+l ⁢ ( ⋅ ) 𝑙 ⋅ $l(\cdot)$ italic_l ( ⋅ )
+
+Function indicating reaching the target
+
+V RA ∗ π ⁢ ( ⋅ ) superscript subscript 𝑉 superscript RA 𝜋 ⋅ $V_{\text{RA}^{*}}^{\pi}(\cdot)$ italic_V start_POSTSUBSCRIPT RA start_POSTSUPERSCRIPT ∗ end_POSTSUPERSCRIPT end_POSTSUBSCRIPT start_POSTSUPERSCRIPT italic_π end_POSTSUPERSCRIPT ( ⋅ )
+
+Ground-truth reach-avoid values conditioned on policy π 𝜋 $\pi$ italic_π
+
+V RA π ⁢ ( ⋅ ) superscript subscript 𝑉 RA 𝜋 ⋅ $V_{\text{RA}}^{\pi}(\cdot)$ italic_V start_POSTSUBSCRIPT RA end_POSTSUBSCRIPT start_POSTSUPERSCRIPT italic_π end_POSTSUPERSCRIPT ( ⋅ )
+
+Ground-truth discounted reach-avoid values conditioned on policy π 𝜋 $\pi$ italic_π
+
+V ^ ⁢ ( ⋅ ) ^ 𝑉 ⋅ $\hat{V}(\cdot)$ over^ start_ARG italic_V end_ARG ( ⋅ )
+
+Neural network for discounted policy-conditioned reach-avoid value approximation
+
+π Agile superscript 𝜋 Agile $\pi^{\text{Agile}}$ italic_π start_POSTSUPERSCRIPT Agile end_POSTSUPERSCRIPT
+
+Agile policy
+
+π Recovery superscript 𝜋 Recovery $\pi^{\text{Recovery}}$ italic_π start_POSTSUPERSCRIPT Recovery end_POSTSUPERSCRIPT
+
+Recovery policy
+
+v 𝑣 $v$ italic_v
+
+Linear velocity in the base frame
+
+ω 𝜔 $\omega$ italic_ω
+
+Angular velocity in the base frame
+
+c f subscript 𝑐 𝑓 $c_{f}$ italic_c start_POSTSUBSCRIPT italic_f end_POSTSUBSCRIPT
+
+Foot contact statuses
+
+g 𝑔 $g$ italic_g
+
+Normalized projected gravity in the base frame
+
+q , q ˙ , q ¨
+𝑞 ˙ 𝑞 ¨ 𝑞 $q,\dot{q},\ddot{q}$ italic_q , over˙ start_ARG italic_q end_ARG , over¨ start_ARG italic_q end_ARG
+
+Joint positions, velocities, and accelerations
+
+τ 𝜏 $\tau$ italic_τ
+
+Joint torques
+
+R 𝑅 $R$ italic_R
+
+Logarithm of ray distances
+
+d goal subscript 𝑑 goal $d_{\text{goal}}$ italic_d start_POSTSUBSCRIPT goal end_POSTSUBSCRIPT
+
+Distance from the robot to the goal
+
+G c superscript 𝐺 𝑐 $G^{c}$ italic_G start_POSTSUPERSCRIPT italic_c end_POSTSUPERSCRIPT
+
+Goal command
+
+v c superscript 𝑣 𝑐 $v^{c}$ italic_v start_POSTSUPERSCRIPT italic_c end_POSTSUPERSCRIPT
+
+Linear velocity command in the base frame
+
+ω c superscript 𝜔 𝑐 $\omega^{c}$ italic_ω start_POSTSUPERSCRIPT italic_c end_POSTSUPERSCRIPT
+
+Angular velocity command in the base frame
+
+t ⁢ w c 𝑡 superscript 𝑤 𝑐 $tw^{c}$ italic_t italic_w start_POSTSUPERSCRIPT italic_c end_POSTSUPERSCRIPT
+
+Twist command
+
+ReLU ⁢ ( ⋅ ) ReLU ⋅ ${\rm ReLU}(\cdot)$ roman_ReLU ( ⋅ )
+
+Function clipping negative values to zero  [ 22 ]
+
+Abbreviation
+
+Full Form
+
+ABS
+
+Agile but safe
+
+RA
+
+Reach-avoid
+
+RL
+
+Reinforcement learning
+
+MPC
+
+Model predictive control
+
+MLP
+
+Multilayer perceptron
+
+[H3]
+III-B Problem Formulation
+
+[H4]
+III-B 1 Dynamics
+
+Let s t ∈ 𝒮 ⊂ ℝ n s subscript 𝑠 𝑡 𝒮 superscript ℝ subscript 𝑛 𝑠 $s_{t}\in\mathcal{S}\subset\mathbb{R}^{n_{s}}$ italic_s start_POSTSUBSCRIPT italic_t end_POSTSUBSCRIPT ∈ caligraphic_S ⊂ blackboard_R start_POSTSUPERSCRIPT italic_n start_POSTSUBSCRIPT italic_s end_POSTSUBSCRIPT end_POSTSUPERSCRIPT be the state at time step t 𝑡 $t$ italic_t , where n s subscript 𝑛 𝑠 $n_{s}$ italic_n start_POSTSUBSCRIPT italic_s end_POSTSUBSCRIPT is the dimension of the state space 𝒮 𝒮 $\mathcal{S}$ caligraphic_S ; a t ∈ 𝒜 ⊂ ℝ n a subscript 𝑎 𝑡 𝒜 superscript ℝ subscript 𝑛 𝑎 $a_{t}\in\mathcal{A}\subset\mathbb{R}^{n_{a}}$ italic_a start_POSTSUBSCRIPT italic_t end_POSTSUBSCRIPT ∈ caligraphic_A ⊂ blackboard_R start_POSTSUPERSCRIPT italic_n start_POSTSUBSCRIPT italic_a end_POSTSUBSCRIPT end_POSTSUPERSCRIPT be the control input at time step t 𝑡 $t$ italic_t , where n a subscript 𝑛 𝑎 $n_{a}$ italic_n start_POSTSUBSCRIPT italic_a end_POSTSUBSCRIPT is the dimension of the action space 𝒜 𝒜 $\mathcal{A}$ caligraphic_A . The system dynamics are defined as:
+
+s t + 1 = f ⁢ ( s t , a t ) , subscript 𝑠
+𝑡 1 𝑓 subscript 𝑠 𝑡 subscript 𝑎 𝑡 $\begin{split}&s_{t+1}=f(s_{t},a_{t}),\\
+\end{split}$ start_ROW start_CELL end_CELL start_CELL italic_s start_POSTSUBSCRIPT italic_t + 1 end_POSTSUBSCRIPT = italic_f ( italic_s start_POSTSUBSCRIPT italic_t end_POSTSUBSCRIPT , italic_a start_POSTSUBSCRIPT italic_t end_POSTSUBSCRIPT ) , end_CELL end_ROW
+
+(1)
+
+where f : 𝒮 × 𝒜 → 𝒮 : 𝑓 → 𝒮 𝒜 𝒮 $f:\mathcal{S}\times\mathcal{A}\rightarrow\mathcal{S}$ italic_f : caligraphic_S × caligraphic_A → caligraphic_S is a function that maps the current robot state and control to the next state. For simplicity, this paper considers deterministic dynamics that can be without an analytical form.
+We denote the robot observations from proprioception and/or exteroception as o t = h ⁢ ( s t ) subscript 𝑜 𝑡 ℎ subscript 𝑠 𝑡 $o_{t}=h(s_{t})$ italic_o start_POSTSUBSCRIPT italic_t end_POSTSUBSCRIPT = italic_h ( italic_s start_POSTSUBSCRIPT italic_t end_POSTSUBSCRIPT ) where h : 𝒮 → 𝒪 : ℎ → 𝒮 𝒪 $h:\mathcal{S}\rightarrow\mathcal{O}$ italic_h : caligraphic_S → caligraphic_O is the sensor mapping.
+Detailed observation and action space of the agile policy and recovery policy will be introduced in Section   IV and Section   VI .
+
+[H4]
+III-B 2 Goal and Policy
+
+Goal-conditioned reinforcement learning  [ 45 ] learns to reach goal states G ∈ Γ 𝐺 Γ $G\in\Gamma$ italic_G ∈ roman_Γ via a goal-conditioned policy π : 𝒪 × Γ → 𝒜 : 𝜋 → 𝒪 Γ 𝒜 $\pi:\mathcal{O}\times\Gamma\rightarrow\mathcal{A}$ italic_π : caligraphic_O × roman_Γ → caligraphic_A . With the reward function r : 𝒮 × 𝒜 × Γ → ℝ : 𝑟 → 𝒮 𝒜 Γ ℝ $r:\mathcal{S}\times\mathcal{A}\times{\Gamma}\rightarrow\mathbb{R}$ italic_r : caligraphic_S × caligraphic_A × roman_Γ → blackboard_R and the discount factor γ RL subscript 𝛾 RL $\gamma_{\text{RL}}$ italic_γ start_POSTSUBSCRIPT RL end_POSTSUBSCRIPT . The policy is learned to maximize the expected cumulative return over the goal distribution p G subscript 𝑝 𝐺 $p_{G}$ italic_p start_POSTSUBSCRIPT italic_G end_POSTSUBSCRIPT :
+
+J ⁢ ( π ) = 𝔼 a t ∼ π ( ⋅ | o t , G ) , G ∼ p G ⁢ [ ∑ t γ RL t ⁢ r ⁢ ( s t , a t , G ) ] . $J(\pi)=\mathbb{E}_{\begin{subarray}{c}a_{t}\sim\pi(\cdot|o_{t},G),G\sim p_{G}%
+\end{subarray}}\left[\sum_{t}\gamma_{\text{RL}}^{t}r(s_{t},a_{t},G)\right]~{}.$ italic_J ( italic_π ) = blackboard_E start_POSTSUBSCRIPT start_ARG start_ROW start_CELL italic_a start_POSTSUBSCRIPT italic_t end_POSTSUBSCRIPT ∼ italic_π ( ⋅ | italic_o start_POSTSUBSCRIPT italic_t end_POSTSUBSCRIPT , italic_G ) , italic_G ∼ italic_p start_POSTSUBSCRIPT italic_G end_POSTSUBSCRIPT end_CELL end_ROW end_ARG end_POSTSUBSCRIPT [ ∑ start_POSTSUBSCRIPT italic_t end_POSTSUBSCRIPT italic_γ start_POSTSUBSCRIPT RL end_POSTSUBSCRIPT start_POSTSUPERSCRIPT italic_t end_POSTSUPERSCRIPT italic_r ( italic_s start_POSTSUBSCRIPT italic_t end_POSTSUBSCRIPT , italic_a start_POSTSUBSCRIPT italic_t end_POSTSUBSCRIPT , italic_G ) ] .
+
+(2)
+
+[H4]
+III-B 3 Failure Set, Target Set and Reach-Avoid Set
+
+We denote the failure set ℱ ⊆ 𝒮 ℱ 𝒮 $\mathcal{F}\subseteq\mathcal{S}$ caligraphic_F ⊆ caligraphic_S as unsafe states (e.g., collision) where the robot is not allowed to enter. The failure set can be represented by the zero-sublevel set of a Lipschitz-continuous function ζ : 𝒮 → ℝ : 𝜁 → 𝒮 ℝ $\zeta:\mathcal{S}\rightarrow\mathbb{R}$ italic_ζ : caligraphic_S → blackboard_R , i.e., s ∈ ℱ ⇔ ζ ⁢ ( s ) > 0 ⇔ 𝑠 ℱ 𝜁 𝑠 0 $s\in\mathcal{F}\Leftrightarrow\zeta(s)>0$ italic_s ∈ caligraphic_F ⇔ italic_ζ ( italic_s ) > 0 . The target set Θ ⊂ 𝒮 Θ 𝒮 $\Theta\subset\mathcal{S}$ roman_Θ ⊂ caligraphic_S is defined as desired states (i.e., goal states). Similarly, the target set can be represented by the zero-sublevel set of a Lipschitz-continuous function l : 𝒮 → ℝ : 𝑙 → 𝒮 ℝ $l:\mathcal{S}\rightarrow\mathbb{R}$ italic_l : caligraphic_S → blackboard_R , i.e., s ∈ Θ ⇔ l ⁢ ( s ) ≤ 0 ⇔ 𝑠 Θ 𝑙 𝑠 0 $s\in\Theta\Leftrightarrow l(s)\leq 0$ italic_s ∈ roman_Θ ⇔ italic_l ( italic_s ) ≤ 0 .
+We denote ξ s t π ⁢ ( ⋅ ) subscript superscript 𝜉 𝜋 subscript 𝑠 𝑡 ⋅ $\xi^{\pi}_{s_{t}}(\cdot)$ italic_ξ start_POSTSUPERSCRIPT italic_π end_POSTSUPERSCRIPT start_POSTSUBSCRIPT italic_s start_POSTSUBSCRIPT italic_t end_POSTSUBSCRIPT end_POSTSUBSCRIPT ( ⋅ ) as the future trajectory rollout from state s t subscript 𝑠 𝑡 $s_{t}$ italic_s start_POSTSUBSCRIPT italic_t end_POSTSUBSCRIPT ( ξ s t π ⁢ ( 0 ) = s t subscript superscript 𝜉 𝜋 subscript 𝑠 𝑡 0 subscript 𝑠 𝑡 $\xi^{\pi}_{s_{t}}(0)=s_{t}$ italic_ξ start_POSTSUPERSCRIPT italic_π end_POSTSUPERSCRIPT start_POSTSUBSCRIPT italic_s start_POSTSUBSCRIPT italic_t end_POSTSUBSCRIPT end_POSTSUBSCRIPT ( 0 ) = italic_s start_POSTSUBSCRIPT italic_t end_POSTSUBSCRIPT ) using policy π 𝜋 $\pi$ italic_π up to s T subscript 𝑠 𝑇 $s_{T}$ italic_s start_POSTSUBSCRIPT italic_T end_POSTSUBSCRIPT .
+The reach-avoid set conditioned on policy π 𝜋 $\pi$ italic_π is defined as
+
+ℛ 𝒜 π ( Θ ; ℱ ) := { s t ∈ 𝒮 ∣ ξ s t π ⁢ ( T − t ) ∈ Θ ∧ ∀ t ′ ∈ [ 0 , T − t ] , ξ s t π ( t ′ ) ∉ ℱ } , assign ℛ superscript 𝒜 𝜋
+Θ ℱ conditional-set subscript 𝑠 𝑡 𝒮 formulae-sequence subscript superscript 𝜉 𝜋 subscript 𝑠 𝑡 𝑇 𝑡 Θ for-all superscript 𝑡 ′ 0 𝑇 𝑡 subscript superscript 𝜉 𝜋 subscript 𝑠 𝑡 superscript 𝑡 ′ ℱ $\begin{split}\mathcal{RA}^{\pi}(\Theta;\mathcal{F}):=\{s_{t}\in\mathcal{S}\mid%
+&\xi^{\pi}_{s_{t}}(T-t)\in\Theta\wedge\\
+&\forall t^{\prime}\in[0,T-t],\xi^{\pi}_{s_{t}}(t^{\prime})\notin\mathcal{F}\}%
+,\end{split}$ start_ROW start_CELL caligraphic_R caligraphic_A start_POSTSUPERSCRIPT italic_π end_POSTSUPERSCRIPT ( roman_Θ ; caligraphic_F ) := { italic_s start_POSTSUBSCRIPT italic_t end_POSTSUBSCRIPT ∈ caligraphic_S ∣ end_CELL start_CELL italic_ξ start_POSTSUPERSCRIPT italic_π end_POSTSUPERSCRIPT start_POSTSUBSCRIPT italic_s start_POSTSUBSCRIPT italic_t end_POSTSUBSCRIPT end_POSTSUBSCRIPT ( italic_T - italic_t ) ∈ roman_Θ ∧ end_CELL end_ROW start_ROW start_CELL end_CELL start_CELL ∀ italic_t start_POSTSUPERSCRIPT ′ end_POSTSUPERSCRIPT ∈ [ 0 , italic_T - italic_t ] , italic_ξ start_POSTSUPERSCRIPT italic_π end_POSTSUPERSCRIPT start_POSTSUBSCRIPT italic_s start_POSTSUBSCRIPT italic_t end_POSTSUBSCRIPT end_POSTSUBSCRIPT ( italic_t start_POSTSUPERSCRIPT ′ end_POSTSUPERSCRIPT ) ∉ caligraphic_F } , end_CELL end_ROW
+
+(3)
+
+which represents the set of states governed by policy π 𝜋 $\pi$ italic_π capable of leading the system to Θ Θ $\Theta$ roman_Θ while consistently avoiding ℱ ℱ $\mathcal{F}$ caligraphic_F in all prior timesteps.
+
+[H4]
+III-B 4 Reach-Avoid Value and Time-Discounted Reach-Avoid Bellman Equation
+
+We define policy-conditioned reach-avoid values as: V RA ∗ π ⁢ ( s ) ≤ 0 ⇔ s ∈ ℛ ⁢ 𝒜 π ⁢ ( Θ ; ℱ ) ⇔ subscript superscript 𝑉 𝜋 superscript RA 𝑠 0 𝑠 ℛ superscript 𝒜 𝜋
+Θ ℱ $V^{\pi}_{\text{RA}^{*}}(s)\leq 0\Leftrightarrow s\in\mathcal{RA}^{\pi}(\Theta;%
+\mathcal{F})$ italic_V start_POSTSUPERSCRIPT italic_π end_POSTSUPERSCRIPT start_POSTSUBSCRIPT RA start_POSTSUPERSCRIPT ∗ end_POSTSUPERSCRIPT end_POSTSUBSCRIPT ( italic_s ) ≤ 0 ⇔ italic_s ∈ caligraphic_R caligraphic_A start_POSTSUPERSCRIPT italic_π end_POSTSUPERSCRIPT ( roman_Θ ; caligraphic_F ) . Following the proof (Appendix A in [ 30 ] ), it can be easily extended that value function V RA ∗ π ⁢ ( s ) subscript superscript 𝑉 𝜋 superscript RA 𝑠 $V^{\pi}_{\text{RA}^{*}}(s)$ italic_V start_POSTSUPERSCRIPT italic_π end_POSTSUPERSCRIPT start_POSTSUBSCRIPT RA start_POSTSUPERSCRIPT ∗ end_POSTSUPERSCRIPT end_POSTSUBSCRIPT ( italic_s ) satisfies the fixed-point reach-avoid Bellman equation (our policy-conditioned value function is a special case of the general value function):
+
+V RA ∗ π ⁢ ( s ) = max ⁡ { ζ ⁢ ( s ) , min ⁡ { l ⁢ ( s ) , V RA ∗ π ⁢ ( f ⁢ ( s , π ⁢ ( s ) ) ) } } . subscript superscript 𝑉 𝜋 superscript RA 𝑠 𝜁 𝑠 𝑙 𝑠 subscript superscript 𝑉 𝜋 superscript RA 𝑓 𝑠 𝜋 𝑠 $\begin{split}V^{\pi}_{\text{RA}^{*}}(s)=\max\Big{\{}\zeta(s),\min\big{\{}l(s),%
+V^{\pi}_{\text{RA}^{*}}\left(f\left(s,\pi(s)\right)\right)\big{\}}\Big{\}}~{}.%
+\end{split}$ start_ROW start_CELL italic_V start_POSTSUPERSCRIPT italic_π end_POSTSUPERSCRIPT start_POSTSUBSCRIPT RA start_POSTSUPERSCRIPT ∗ end_POSTSUPERSCRIPT end_POSTSUBSCRIPT ( italic_s ) = roman_max { italic_ζ ( italic_s ) , roman_min { italic_l ( italic_s ) , italic_V start_POSTSUPERSCRIPT italic_π end_POSTSUPERSCRIPT start_POSTSUBSCRIPT RA start_POSTSUPERSCRIPT ∗ end_POSTSUPERSCRIPT end_POSTSUBSCRIPT ( italic_f ( italic_s , italic_π ( italic_s ) ) ) } } . end_CELL end_ROW
+
+(4)
+
+However, there is no assurance that Equation   4 will result in a contraction in the space of value functions. To make it accessible to data-driven approximation, we leverage time-discounted reach-avoid Bellman equation  [ 30 ] to make a contraction on the discounted policy-conditioned reach-avoid values V RA π ⁢ ( s ) subscript superscript 𝑉 𝜋 RA 𝑠 $V^{\pi}_{\text{RA}}(s)$ italic_V start_POSTSUPERSCRIPT italic_π end_POSTSUPERSCRIPT start_POSTSUBSCRIPT RA end_POSTSUBSCRIPT ( italic_s ) defined as
+
+V RA π ⁢ ( s ) = γ RA ⁢ max ⁡ { ζ ⁢ ( s ) , min ⁡ { l ⁢ ( s ) , V RA π ⁢ ( f ⁢ ( s , π ⁢ ( s ) ) ) } } + ( 1 − γ RA ) ⁢ max ⁡ { l ⁢ ( s ) , ζ ⁢ ( s ) } . subscript superscript 𝑉 𝜋 RA 𝑠
+subscript 𝛾 RA 𝜁 𝑠 𝑙 𝑠 subscript superscript 𝑉 𝜋 RA 𝑓 𝑠 𝜋 𝑠 1 subscript 𝛾 RA 𝑙 𝑠 𝜁 𝑠 $\begin{split}V^{\pi}_{\text{RA}}(s)=&\gamma_{\text{RA}}\max\Big{\{}\zeta(s),%
+\min\big{\{}l(s),V^{\pi}_{\text{RA}}\left(f\left(s,\pi(s)\right)\right)\big{\}%
+}\Big{\}}\\
+&+(1-\gamma_{\text{RA}})\max\big{\{}l(s),\zeta(s)\big{\}}~{}.\end{split}$ start_ROW start_CELL italic_V start_POSTSUPERSCRIPT italic_π end_POSTSUPERSCRIPT start_POSTSUBSCRIPT RA end_POSTSUBSCRIPT ( italic_s ) = end_CELL start_CELL italic_γ start_POSTSUBSCRIPT RA end_POSTSUBSCRIPT roman_max { italic_ζ ( italic_s ) , roman_min { italic_l ( italic_s ) , italic_V start_POSTSUPERSCRIPT italic_π end_POSTSUPERSCRIPT start_POSTSUBSCRIPT RA end_POSTSUBSCRIPT ( italic_f ( italic_s , italic_π ( italic_s ) ) ) } } end_CELL end_ROW start_ROW start_CELL end_CELL start_CELL + ( 1 - italic_γ start_POSTSUBSCRIPT RA end_POSTSUBSCRIPT ) roman_max { italic_l ( italic_s ) , italic_ζ ( italic_s ) } . end_CELL end_ROW
+
+(5)
+
+Following [ 30 ] , it can be shown that V RA π ⁢ ( s ) subscript superscript 𝑉 𝜋 RA 𝑠 $V^{\pi}_{\text{RA}}(s)$ italic_V start_POSTSUPERSCRIPT italic_π end_POSTSUPERSCRIPT start_POSTSUBSCRIPT RA end_POSTSUBSCRIPT ( italic_s ) is always an under-approximation of V RA ∗ π ⁢ ( s ) subscript superscript 𝑉 𝜋 superscript RA 𝑠 $V^{\pi}_{\text{RA}^{*}}(s)$ italic_V start_POSTSUPERSCRIPT italic_π end_POSTSUPERSCRIPT start_POSTSUBSCRIPT RA start_POSTSUPERSCRIPT ∗ end_POSTSUPERSCRIPT end_POSTSUBSCRIPT ( italic_s ) for γ RA ∈ [ 0 , 1 ) subscript 𝛾 RA 0 1 $\gamma_{\text{RA}}\in[0,1)$ italic_γ start_POSTSUBSCRIPT RA end_POSTSUBSCRIPT ∈ [ 0 , 1 ) , and V RA π ⁢ ( s ) subscript superscript 𝑉 𝜋 RA 𝑠 $V^{\pi}_{\text{RA}}(s)$ italic_V start_POSTSUPERSCRIPT italic_π end_POSTSUPERSCRIPT start_POSTSUBSCRIPT RA end_POSTSUBSCRIPT ( italic_s ) converges to V RA ∗ π ⁢ ( s ) subscript superscript 𝑉 𝜋 superscript RA 𝑠 $V^{\pi}_{\text{RA}^{*}}(s)$ italic_V start_POSTSUPERSCRIPT italic_π end_POSTSUPERSCRIPT start_POSTSUBSCRIPT RA start_POSTSUPERSCRIPT ∗ end_POSTSUPERSCRIPT end_POSTSUBSCRIPT ( italic_s ) as γ RA subscript 𝛾 RA $\gamma_{\text{RA}}$ italic_γ start_POSTSUBSCRIPT RA end_POSTSUBSCRIPT approaches 1.
+Note that the under-approximation of V RA π ⁢ ( s ) superscript subscript 𝑉 RA 𝜋 𝑠 $V_{\text{RA}}^{\pi}(s)$ italic_V start_POSTSUBSCRIPT RA end_POSTSUBSCRIPT start_POSTSUPERSCRIPT italic_π end_POSTSUPERSCRIPT ( italic_s ) to V RA ∗ π ⁢ ( s ) superscript subscript 𝑉 superscript RA 𝜋 𝑠 $V_{\text{RA}^{*}}^{\pi}(s)$ italic_V start_POSTSUBSCRIPT RA start_POSTSUPERSCRIPT ∗ end_POSTSUPERSCRIPT end_POSTSUBSCRIPT start_POSTSUPERSCRIPT italic_π end_POSTSUPERSCRIPT ( italic_s ) means that V RA π ⁢ ( s ) ≤ 0 ⇒ s ∈ ℛ ⁢ 𝒜 π ⁢ ( Θ ; ℱ ) superscript subscript 𝑉 RA 𝜋 𝑠 0 ⇒ 𝑠 ℛ superscript 𝒜 𝜋
+Θ ℱ $V_{\text{RA}}^{\pi}(s)\leq 0\Rightarrow s\in\mathcal{RA}^{\pi}(\Theta;\mathcal%
+{F})$ italic_V start_POSTSUBSCRIPT RA end_POSTSUBSCRIPT start_POSTSUPERSCRIPT italic_π end_POSTSUPERSCRIPT ( italic_s ) ≤ 0 ⇒ italic_s ∈ caligraphic_R caligraphic_A start_POSTSUPERSCRIPT italic_π end_POSTSUPERSCRIPT ( roman_Θ ; caligraphic_F ) , which enables that shielding methods on thresholds of V RA π ⁢ ( s ) subscript superscript 𝑉 𝜋 RA 𝑠 $V^{\pi}_{\text{RA}}(s)$ italic_V start_POSTSUPERSCRIPT italic_π end_POSTSUPERSCRIPT start_POSTSUBSCRIPT RA end_POSTSUBSCRIPT ( italic_s ) could make the system stay in the control-theoretic reach-avoid set ℛ ⁢ 𝒜 π ⁢ ( Θ ; ℱ ) ℛ superscript 𝒜 𝜋
+Θ ℱ $\mathcal{RA}^{\pi}(\Theta;\mathcal{F})$ caligraphic_R caligraphic_A start_POSTSUPERSCRIPT italic_π end_POSTSUPERSCRIPT ( roman_Θ ; caligraphic_F ) .
+
+[H3]
+III-C System Structure
+
+As shown in Figure   1 , our proposed ABS framework involves a dual-policy setup where the agile policy π Agile superscript 𝜋 Agile $\pi^{\text{Agile}}$ italic_π start_POSTSUPERSCRIPT Agile end_POSTSUPERSCRIPT and the recovery policy π Recovery superscript 𝜋 Recovery $\pi^{\text{Recovery}}$ italic_π start_POSTSUPERSCRIPT Recovery end_POSTSUPERSCRIPT work together to enable agile and safe locomotion skills.
+The agile policy performs agile motor skills (up to 3.1 3.1 $3.1$ 3.1  m/s on Unitree Go1) to navigate the robot based on goal commands (target 2D positions and headings) with basic collision-avoidance ability (see also Section   IV ).
+The recovery policy is responsible for safeguarding the agile policy by rapidly tracking twist commands (2D linear velocity v x c , v y c
+superscript subscript 𝑣 𝑥 𝑐 superscript subscript 𝑣 𝑦 𝑐 $v_{x}^{c},v_{y}^{c}$ italic_v start_POSTSUBSCRIPT italic_x end_POSTSUBSCRIPT start_POSTSUPERSCRIPT italic_c end_POSTSUPERSCRIPT , italic_v start_POSTSUBSCRIPT italic_y end_POSTSUBSCRIPT start_POSTSUPERSCRIPT italic_c end_POSTSUPERSCRIPT and yaw rate ω z c superscript subscript 𝜔 𝑧 𝑐 $\omega_{z}^{c}$ italic_ω start_POSTSUBSCRIPT italic_z end_POSTSUBSCRIPT start_POSTSUPERSCRIPT italic_c end_POSTSUPERSCRIPT ) that can avoid collisions (see also Section   V-C and Section   VI ). Both policies output joint targets that are tracked by a PD controller.
+
+During deployment, the policy switch is governed by RA values conditioned on the agile policy, estimated using a neural network V ^ ^ 𝑉 $\hat{V}$ over^ start_ARG italic_V end_ARG (see also Section   V ). With a safety threshold V threshold = − ϵ subscript 𝑉 threshold italic-ϵ $V_{\text{threshold}}=-\epsilon$ italic_V start_POSTSUBSCRIPT threshold end_POSTSUBSCRIPT = - italic_ϵ where ϵ italic-ϵ $\epsilon$ italic_ϵ is a small positive number, we have:
+
+•
+
+If V ^ ≥ V threshold ^ 𝑉 subscript 𝑉 threshold $\hat{V}\geq V_{\text{threshold}}$ over^ start_ARG italic_V end_ARG ≥ italic_V start_POSTSUBSCRIPT threshold end_POSTSUBSCRIPT , we search for a twist command that drives the robot closer to the goal while maintaining safety based on V ^ ^ 𝑉 $\hat{V}$ over^ start_ARG italic_V end_ARG (see also Equation   21 ). The recovery policy takes control and tracks the searched twist command.
+
+•
+
+If V ^ < V threshold ^ 𝑉 subscript 𝑉 threshold $\hat{V} over^ start_ARG italic_V end_ARG < italic_V start_POSTSUBSCRIPT threshold end_POSTSUBSCRIPT , the agile policy takes control.
+
+We expect the system to activate the agile policy in most time, and use the recovery policy as a safeguard in risky situations until it is safe again for the agile policy, i.e. , V ^ < V threshold ^ 𝑉 subscript 𝑉 threshold $\hat{V} over^ start_ARG italic_V end_ARG < italic_V start_POSTSUBSCRIPT threshold end_POSTSUBSCRIPT .
+
+For collision avoidance, both the agile policy and the RA value networks need exteroceptive inputs. Inspired by  [ 29 , 16 , 1 ] , we choose to use a low-dimensional exteroception representation: the distances that 11 rays travel from the robot to obstacles, similar to sparse LiDAR readings. We train a network that maps raw depth images to predicted ray distances (see also Section   VII ), and the ray distances serve as part of the observations for the agile policy and the RA value network.
+
+To summarize, as shown in Figure   1 (a), ABS needs to train four modules all in simulation:
+
+1.
+
+The agile policy ( Section   IV ) is trained via RL to reach the goal without collisions. We design goal-reaching rewards to encourage the most agile motor skills.
+
+2.
+
+The RA value network ( Section   V ) is trained to indicate the safety for the agile policy. We use a data-driven method to train it based on the RA bellman equation ( Equation   5 ),
+and collect data in simulation by rolling out the agile policy.
+
+3.
+
+The recovery policy ( Section   VI ) is trained to track twist commands rapidly from high-speed movements.
+
+4.
+
+The ray-prediction network ( Section   VII ) is trained to predict ray distance observations from depth images. We collect synthetic depth images and ray distances in simulation by rolling out the agile policy.
+
+All of the four modules are directly deployed in the real world after training.
+
+[H2]
+IV Learning Agile Policy
+
+As mentioned in Section   III-C , we train an agile policy to achieve high agility amidst obstacles. Previous works on learning agile locomotion typically employ the velocity-tracking formulation  [ 48 , 58 ] , i.e. , to track velocity commands on open, flat terrains. However, designing a navigation planner for these velocity-tracking policies in cluttered environments can be non-trivial. To ensure safety, the planner may have to be conservative and unable to fully unleash the locomotion policy’s agility.
+
+Instead, we use the goal-reaching formulation to maximize the agility, inspired by  [ 54 , 82 ] . Specifically, we train the robot to develop sensorimotor skills that enable it to reach specified goals within the episode time without collisions. The agility is also encouraged by a reward term pursuing high velocity in the base frame. By doing so, the robot naturally learns to achieve maximum agility while avoiding collisions.
+
+This section presents the details of our agile policy learning. A detailed comparison between goal-reaching and velocity-tracking formulations for agility will be presented in Section   IX-A 1 .
+
+[H3]
+IV-A Observation Space and Action Space
+
+The observation space of the agile policy consists of the foot contacts c f ∈ { 1 , 2 , 3 , 4 } subscript 𝑐 𝑓 1 2 3 4 $c_{f\in\{1,2,3,4\}}$ italic_c start_POSTSUBSCRIPT italic_f ∈ { 1 , 2 , 3 , 4 } end_POSTSUBSCRIPT , the base angular velocities ω 𝜔 $\omega$ italic_ω , the projected gravity in the base frame g 𝑔 $g$ italic_g , the goal commands G c superscript 𝐺 𝑐 $G^{c}$ italic_G start_POSTSUPERSCRIPT italic_c end_POSTSUPERSCRIPT (i.e., the relative position and heading of the goal) in the base frame, the time left of the episode T − t 𝑇 𝑡 $T-t$ italic_T - italic_t , the joint positions q 𝑞 $q$ italic_q , the joint velocities q ˙ ˙ 𝑞 $\dot{q}$ over˙ start_ARG italic_q end_ARG , the actions a 𝑎 $a$ italic_a of the previous frame, and the exteroception (i.e., log values of the ray distances) R 𝑅 $R$ italic_R . Here we omit the step-based timestamps ( t − 1 𝑡 1 ${t-1}$ italic_t - 1 for the actions and t 𝑡 $t$ italic_t otherwise) for brevity. We refer to the collection of all these variables as o Agile superscript 𝑜 Agile $o^{\text{Agile}}$ italic_o start_POSTSUPERSCRIPT Agile end_POSTSUPERSCRIPT .
+
+Among these observations, only g 𝑔 $g$ italic_g and G c superscript 𝐺 𝑐 $G^{c}$ italic_G start_POSTSUPERSCRIPT italic_c end_POSTSUPERSCRIPT require the state estimators for respectively orientation and odometry. All other values are available from raw sensor data without cumulative drifts. The IMU-based orientation estimation for g 𝑔 $g$ italic_g (i.e., roll and pitch) is usually very accurate, and our policy can effectively handle the odometry drift (as we can even suddenly change the goals in the run, see Section   IX-D ). Therefore, our agile policy is robust to inaccurate state estimators which can be problematic for model-based controllers  [ 6 , 34 , 18 ] .
+
+The action space of the agile policy consists of 12-d joint targets. A PD controller tracks these joint targets a 𝑎 $a$ italic_a by converting them to joint torques:
+
+τ = K p ⁢ ( a − q ) − K d ⁢ q ˙ . 𝜏 subscript 𝐾 𝑝 𝑎 𝑞 subscript 𝐾 𝑑 ˙ 𝑞 $\tau=K_{p}(a-q)-K_{d}\dot{q}.$ italic_τ = italic_K start_POSTSUBSCRIPT italic_p end_POSTSUBSCRIPT ( italic_a - italic_q ) - italic_K start_POSTSUBSCRIPT italic_d end_POSTSUBSCRIPT over˙ start_ARG italic_q end_ARG .
+
+(6)
+
+A fully-connected MLP maps the observations o Agile superscript 𝑜 Agile $o^{\text{Agile}}$ italic_o start_POSTSUPERSCRIPT Agile end_POSTSUPERSCRIPT to the actions a 𝑎 $a$ italic_a .
+
+[H3]
+IV-B Rewards
+
+Our reward function is the summation of multiple terms:
+
+r = r penalty + r task + r regularization , 𝑟
+subscript 𝑟 penalty subscript 𝑟 task subscript 𝑟 regularization $r=r_{\text{penalty}}+r_{\text{task}}+r_{\text{regularization}},$ italic_r = italic_r start_POSTSUBSCRIPT penalty end_POSTSUBSCRIPT + italic_r start_POSTSUBSCRIPT task end_POSTSUBSCRIPT + italic_r start_POSTSUBSCRIPT regularization end_POSTSUBSCRIPT ,
+
+(7)
+
+where each term can be further divided into subterms as follows.
+
+[H4]
+IV-B 1 Penalty Rewards
+
+We use a simple penalty design:
+
+r penalty = − 100 ⋅ 𝟙 ⁢ ( undesired collision ) , subscript 𝑟 penalty ⋅ 100 1 undesired collision $r_{\text{penalty}}=-100\cdot\mathds{1}(\text{undesired collision}),$ italic_r start_POSTSUBSCRIPT penalty end_POSTSUBSCRIPT = - 100 ⋅ blackboard_1 ( undesired collision ) ,
+
+(8)
+
+where undesired collision refers to collisions on the base, thighs, and calves, and horizontal collisions on the feet.
+
+[H4]
+IV-B 2 Task Rewards
+
+The task rewards are:
+
+r task = 60 ⋅ r possoft + 60 ⋅ r postight + 30 ⋅ r heading − 10 ⋅ r stand + 10 ⋅ r agile − 20 ⋅ r stall , subscript 𝑟 task
+
+⋅ 60 subscript 𝑟 possoft ⋅ 60 subscript 𝑟 postight ⋅ 30 subscript 𝑟 heading ⋅ 10 subscript 𝑟 stand ⋅ 10 subscript 𝑟 agile ⋅ 20 subscript 𝑟 stall $\begin{split}r_{\text{task}}&=60\cdot r_{\text{possoft}}+60\cdot r_{\text{%
+postight}}+30\cdot r_{\text{heading}}\\
+&-10\cdot r_{\text{stand}}+10\cdot r_{\text{agile}}-20\cdot r_{\text{stall}},%
+\end{split}$ start_ROW start_CELL italic_r start_POSTSUBSCRIPT task end_POSTSUBSCRIPT end_CELL start_CELL = 60 ⋅ italic_r start_POSTSUBSCRIPT possoft end_POSTSUBSCRIPT + 60 ⋅ italic_r start_POSTSUBSCRIPT postight end_POSTSUBSCRIPT + 30 ⋅ italic_r start_POSTSUBSCRIPT heading end_POSTSUBSCRIPT end_CELL end_ROW start_ROW start_CELL end_CELL start_CELL - 10 ⋅ italic_r start_POSTSUBSCRIPT stand end_POSTSUBSCRIPT + 10 ⋅ italic_r start_POSTSUBSCRIPT agile end_POSTSUBSCRIPT - 20 ⋅ italic_r start_POSTSUBSCRIPT stall end_POSTSUBSCRIPT , end_CELL end_ROW
+
+(9)
+
+i.e., a soft position tracking term r possoft subscript 𝑟 possoft $r_{\text{possoft}}$ italic_r start_POSTSUBSCRIPT possoft end_POSTSUBSCRIPT to encourage the exploration for goal reaching, a tight position tracking term r postight subscript 𝑟 postight $r_{\text{postight}}$ italic_r start_POSTSUBSCRIPT postight end_POSTSUBSCRIPT to reinforce the robot to stop at the goal, a heading tracking term r heading subscript 𝑟 heading $r_{\text{heading}}$ italic_r start_POSTSUBSCRIPT heading end_POSTSUBSCRIPT to regulate the robot’s heading near the goal, a standing term r stand subscript 𝑟 stand $r_{\text{stand}}$ italic_r start_POSTSUBSCRIPT stand end_POSTSUBSCRIPT to encourage a standing posture at the goal, an agile term r agile subscript 𝑟 agile $r_{\text{agile}}$ italic_r start_POSTSUBSCRIPT agile end_POSTSUBSCRIPT to encourage high velocities, and a stall term r stall subscript 𝑟 stall $r_{\text{stall}}$ italic_r start_POSTSUBSCRIPT stall end_POSTSUBSCRIPT to penalize the waiting behaviors. These terms ensure that the robot should reach the goal with appropriate heading and posture as fast as possible while wasting no time.
+
+To be specific, our tracking terms ( r possoft subscript 𝑟 possoft $r_{\text{possoft}}$ italic_r start_POSTSUBSCRIPT possoft end_POSTSUBSCRIPT , r postight subscript 𝑟 postight $r_{\text{postight}}$ italic_r start_POSTSUBSCRIPT postight end_POSTSUBSCRIPT , r heading subscript 𝑟 heading $r_{\text{heading}}$ italic_r start_POSTSUBSCRIPT heading end_POSTSUBSCRIPT ) are in the same form as shown below, inspired by [ 83 ] where RL-based navigation planners are learned:
+
+r track (possoft/postight/heading)  = 1 1 + ‖  error  σ ‖ 2 ⋅ 𝟙 ⁢ ( t > T − T r ) T r , subscript 𝑟 track (possoft/postight/heading)  ⋅
+1
+1 superscript norm
+ error  𝜎 2
+1 𝑡 𝑇 subscript 𝑇 𝑟 subscript 𝑇 𝑟 $r_{\text{track (possoft/postight/heading) }}=\frac{1}{1+\left\|\frac{\text{ %
+error }}{\sigma}\right\|^{2}}\cdot\frac{\mathds{1}(t>T-T_{r})}{T_{r}},$ italic_r start_POSTSUBSCRIPT track (possoft/postight/heading) end_POSTSUBSCRIPT = divide start_ARG 1 end_ARG start_ARG 1 + ∥ divide start_ARG error end_ARG start_ARG italic_σ end_ARG ∥ start_POSTSUPERSCRIPT 2 end_POSTSUPERSCRIPT end_ARG ⋅ divide start_ARG blackboard_1 ( italic_t > italic_T - italic_T start_POSTSUBSCRIPT italic_r end_POSTSUBSCRIPT ) end_ARG start_ARG italic_T start_POSTSUBSCRIPT italic_r end_POSTSUBSCRIPT end_ARG ,
+
+(10)
+
+where σ 𝜎 $\sigma$ italic_σ normalizes the tracking errors, T 𝑇 $T$ italic_T is the episode length, and T r subscript 𝑇 𝑟 $T_{r}$ italic_T start_POSTSUBSCRIPT italic_r end_POSTSUBSCRIPT is a time threshold. By doing so, the robot only needs to reach the goal before T − T r 𝑇 subscript 𝑇 𝑟 $T-T_{r}$ italic_T - italic_T start_POSTSUBSCRIPT italic_r end_POSTSUBSCRIPT to maximize the tracking rewards, free from explicit motion constraints such as target velocities that may limit the agility. For the soft position tracking, we have σ soft = 2 subscript 𝜎 soft 2 $\sigma_{\text{soft}}=2$ italic_σ start_POSTSUBSCRIPT soft end_POSTSUBSCRIPT = 2   \unit and T r = 2 subscript 𝑇 𝑟 2 $T_{r}=2$ italic_T start_POSTSUBSCRIPT italic_r end_POSTSUBSCRIPT = 2   \unit with the error being the distance to the goal. For the tight position tracking, we have σ tight = 0.5 subscript 𝜎 tight 0.5 $\sigma_{\text{tight}}=0.5$ italic_σ start_POSTSUBSCRIPT tight end_POSTSUBSCRIPT = 0.5   \unit and T r = 1 subscript 𝑇 𝑟 1 $T_{r}=1$ italic_T start_POSTSUBSCRIPT italic_r end_POSTSUBSCRIPT = 1   \unit . For the heading tracking, we have σ heading = 1 subscript 𝜎 heading 1 $\sigma_{\text{heading}}=1$ italic_σ start_POSTSUBSCRIPT heading end_POSTSUBSCRIPT = 1   \unit rad and T r = 2 subscript 𝑇 𝑟 2 $T_{r}=2$ italic_T start_POSTSUBSCRIPT italic_r end_POSTSUBSCRIPT = 2   \unit with the error being the relative yaw angle to the goal heading. We further disable r heading subscript 𝑟 heading $r_{\text{heading}}$ italic_r start_POSTSUBSCRIPT heading end_POSTSUBSCRIPT when the distance to the goal is larger than σ soft subscript 𝜎 soft $\sigma_{\text{soft}}$ italic_σ start_POSTSUBSCRIPT soft end_POSTSUBSCRIPT so that collision avoidance is not affected.
+
+The standing term is defined as
+
+r stand = ∥ q − q ¯ ∥ 1 ⋅ 𝟙 ⁢ ( t > T − T r , stand ) T r , stand ⋅ 𝟙 ⁢ ( d goal < σ tight ) , subscript 𝑟 stand ⋅ subscript delimited-∥∥ 𝑞 ¯ 𝑞 1
+1 𝑡 𝑇 subscript 𝑇
+𝑟 stand subscript 𝑇
+𝑟 stand 1 subscript 𝑑 goal subscript 𝜎 tight $r_{\text{stand}}=\lVert q-\bar{q}\rVert_{1}\cdot\frac{\mathds{1}(t>T-T_{r,%
+\text{stand}})}{T_{r,\text{stand}}}\cdot\mathds{1}(d_{\text{goal}} italic_r start_POSTSUBSCRIPT stand end_POSTSUBSCRIPT = ∥ italic_q - over¯ start_ARG italic_q end_ARG ∥ start_POSTSUBSCRIPT 1 end_POSTSUBSCRIPT ⋅ divide start_ARG blackboard_1 ( italic_t > italic_T - italic_T start_POSTSUBSCRIPT italic_r , stand end_POSTSUBSCRIPT ) end_ARG start_ARG italic_T start_POSTSUBSCRIPT italic_r , stand end_POSTSUBSCRIPT end_ARG ⋅ blackboard_1 ( italic_d start_POSTSUBSCRIPT goal end_POSTSUBSCRIPT < italic_σ start_POSTSUBSCRIPT tight end_POSTSUBSCRIPT ) ,
+
+(11)
+
+where q ¯ ¯ 𝑞 $\bar{q}$ over¯ start_ARG italic_q end_ARG is the nominal joint positions for standing, T r , stand = 1 subscript 𝑇
+𝑟 stand 1 $T_{r,\text{stand}}=1$ italic_T start_POSTSUBSCRIPT italic_r , stand end_POSTSUBSCRIPT = 1   \unit , and d goal subscript 𝑑 goal $d_{\text{goal}}$ italic_d start_POSTSUBSCRIPT goal end_POSTSUBSCRIPT is the distance to the goal.
+
+The agile term is the core term that encourages the agile locomotion. It is defined as
+
+r agile = max { ReLU ( v x v max ) ⋅ 𝟙 ( correct direction ) , 𝟙 ⁢ ( d goal < σ tight ) } , subscript 𝑟 agile ⋅ ReLU
+subscript v x subscript v 1 correct direction 1 subscript 𝑑 goal subscript 𝜎 tight $\begin{split}r_{\text{agile}}=\max\big{\{}\rm{ReLU}(\frac{v_{x}}{v_{\max}})%
+\cdot\mathds{1}(\text{correct direction}),&\\
+\mathds{1}(d_{\text{goal}} start_ROW start_CELL italic_r start_POSTSUBSCRIPT agile end_POSTSUBSCRIPT = roman_max { roman_ReLU ( divide start_ARG roman_v start_POSTSUBSCRIPT roman_x end_POSTSUBSCRIPT end_ARG start_ARG roman_v start_POSTSUBSCRIPT roman_max end_POSTSUBSCRIPT end_ARG ) ⋅ blackboard_1 ( correct direction ) , end_CELL start_CELL end_CELL end_ROW start_ROW start_CELL blackboard_1 ( italic_d start_POSTSUBSCRIPT goal end_POSTSUBSCRIPT < italic_σ start_POSTSUBSCRIPT tight end_POSTSUBSCRIPT ) end_CELL start_CELL } , end_CELL end_ROW
+
+(12)
+
+where v x subscript 𝑣 𝑥 $v_{x}$ italic_v start_POSTSUBSCRIPT italic_x end_POSTSUBSCRIPT is the forward velocity in the robot base frame, v max = 4.5 subscript 𝑣 4.5 $v_{\max}=4.5$ italic_v start_POSTSUBSCRIPT roman_max end_POSTSUBSCRIPT = 4.5   \unit / is an upper bound of v x subscript 𝑣 𝑥 $v_{x}$ italic_v start_POSTSUBSCRIPT italic_x end_POSTSUBSCRIPT that cannot be reached (based on the hardware datasheet), and the “correct direction” means that the angle between the robot heading and the robot-goal line is smaller than 105 \unit . To maximize this term, the robot has to either run fast or stay at the goal.
+
+The stall term r stall subscript 𝑟 stall $r_{\text{stall}}$ italic_r start_POSTSUBSCRIPT stall end_POSTSUBSCRIPT is 1 1 $1$ 1 if the robot stays static when d goal > σ soft subscript 𝑑 goal subscript 𝜎 soft $d_{\text{goal}}>\sigma_{\text{soft}}$ italic_d start_POSTSUBSCRIPT goal end_POSTSUBSCRIPT > italic_σ start_POSTSUBSCRIPT soft end_POSTSUBSCRIPT and the robot is not in the “correct direction”. This term penalizes the robot for time waste.
+
+[H4]
+IV-B 3 Regularization Rewards
+
+The regularization rewards are:
+
+r regularization = subscript 𝑟 regularization absent $\displaystyle r_{\text{regularization}}=$ italic_r start_POSTSUBSCRIPT regularization end_POSTSUBSCRIPT =
+− 2 ⋅ v z 2 − 0.05 ⋅ ( ω x 2 + ω y 2 ) − 20 ⋅ ( g x 2 + g y 2 ) ⋅ 2 superscript subscript 𝑣 𝑧 2 ⋅ 0.05
+superscript subscript 𝜔 𝑥 2 superscript subscript 𝜔 𝑦 2 ⋅ 20
+superscript subscript 𝑔 𝑥 2 superscript subscript 𝑔 𝑦 2 $\displaystyle-2\cdot v_{z}^{2}-0.05\cdot(\omega_{x}^{2}+\omega_{y}^{2})-20%
+\cdot(g_{x}^{2}+g_{y}^{2})$ - 2 ⋅ italic_v start_POSTSUBSCRIPT italic_z end_POSTSUBSCRIPT start_POSTSUPERSCRIPT 2 end_POSTSUPERSCRIPT - 0.05 ⋅ ( italic_ω start_POSTSUBSCRIPT italic_x end_POSTSUBSCRIPT start_POSTSUPERSCRIPT 2 end_POSTSUPERSCRIPT + italic_ω start_POSTSUBSCRIPT italic_y end_POSTSUBSCRIPT start_POSTSUPERSCRIPT 2 end_POSTSUPERSCRIPT ) - 20 ⋅ ( italic_g start_POSTSUBSCRIPT italic_x end_POSTSUBSCRIPT start_POSTSUPERSCRIPT 2 end_POSTSUPERSCRIPT + italic_g start_POSTSUBSCRIPT italic_y end_POSTSUBSCRIPT start_POSTSUPERSCRIPT 2 end_POSTSUPERSCRIPT )
+
+(13)
+
+− 0.0005 ⋅ ∥ τ ∥ 2 2 − 20 ⋅ ∑ i = 1 12 ReLU ⁢ ( | τ i | − 0.85 ⋅ τ i , lim ) ⋅ 0.0005 superscript subscript delimited-∥∥ 𝜏 2 2 ⋅ 20 superscript subscript 𝑖 1 12 ReLU subscript 𝜏 𝑖 ⋅ 0.85 subscript 𝜏
+𝑖
+$\displaystyle-0.0005\cdot\lVert\tau\rVert_{2}^{2}-20\cdot\sum\nolimits_{i=1}^{%
+12}{\rm{ReLU}}\left(\left|\tau_{i}\right|-0.85\cdot\tau_{i,\lim}\right)$ - 0.0005 ⋅ ∥ italic_τ ∥ start_POSTSUBSCRIPT 2 end_POSTSUBSCRIPT start_POSTSUPERSCRIPT 2 end_POSTSUPERSCRIPT - 20 ⋅ ∑ start_POSTSUBSCRIPT italic_i = 1 end_POSTSUBSCRIPT start_POSTSUPERSCRIPT 12 end_POSTSUPERSCRIPT roman_ReLU ( | italic_τ start_POSTSUBSCRIPT italic_i end_POSTSUBSCRIPT | - 0.85 ⋅ italic_τ start_POSTSUBSCRIPT italic_i , roman_lim end_POSTSUBSCRIPT )
+
+− 0.0005 ⋅ ∥ q ˙ ∥ 2 2 − 20 ⋅ ∑ i = 1 12 ReLU ⁢ ( | q ˙ i | − 0.9 ⋅ q ˙ i , lim ) ⋅ 0.0005 superscript subscript delimited-∥∥ ˙ 𝑞 2 2 ⋅ 20 superscript subscript 𝑖 1 12 ReLU subscript ˙ 𝑞 𝑖 ⋅ 0.9 subscript ˙ 𝑞
+𝑖
+$\displaystyle-0.0005\cdot\lVert\dot{q}\rVert_{2}^{2}-20\cdot\sum\nolimits_{i=1%
+}^{12}{\rm{ReLU}}\left(\left|\dot{q}_{i}\right|-0.9\cdot\dot{q}_{i,\lim}\right)$ - 0.0005 ⋅ ∥ over˙ start_ARG italic_q end_ARG ∥ start_POSTSUBSCRIPT 2 end_POSTSUBSCRIPT start_POSTSUPERSCRIPT 2 end_POSTSUPERSCRIPT - 20 ⋅ ∑ start_POSTSUBSCRIPT italic_i = 1 end_POSTSUBSCRIPT start_POSTSUPERSCRIPT 12 end_POSTSUPERSCRIPT roman_ReLU ( | over˙ start_ARG italic_q end_ARG start_POSTSUBSCRIPT italic_i end_POSTSUBSCRIPT | - 0.9 ⋅ over˙ start_ARG italic_q end_ARG start_POSTSUBSCRIPT italic_i , roman_lim end_POSTSUBSCRIPT )
+
+− 20 ⋅ ∑ i = 1 12 ReLU ⁢ ( | q i | − 0.95 ⋅ q i , lim ) ⋅ 20 superscript subscript 𝑖 1 12 ReLU subscript 𝑞 𝑖 ⋅ 0.95 subscript 𝑞
+𝑖
+$\displaystyle-20\cdot\sum\nolimits_{i=1}^{12}{\rm{ReLU}}\left(\left|{q}_{i}%
+\right|-0.95\cdot{q}_{i,\lim}\right)$ - 20 ⋅ ∑ start_POSTSUBSCRIPT italic_i = 1 end_POSTSUBSCRIPT start_POSTSUPERSCRIPT 12 end_POSTSUPERSCRIPT roman_ReLU ( | italic_q start_POSTSUBSCRIPT italic_i end_POSTSUBSCRIPT | - 0.95 ⋅ italic_q start_POSTSUBSCRIPT italic_i , roman_lim end_POSTSUBSCRIPT )
+
+− 2 × 10 − 7 ⋅ ∥ q ¨ ∥ 2 2 − 4 × 10 − 6 ⋅ ∥ a ˙ ∥ 2 2 − 20 ⋅ 𝟙 ⁢ ( fly ) , ⋅ 2 superscript 10 7 superscript subscript delimited-∥∥ ¨ 𝑞 2 2 ⋅ 4 superscript 10 6 superscript subscript delimited-∥∥ ˙ 𝑎 2 2 ⋅ 20 1 fly $\displaystyle-2\times 10^{-7}\cdot\lVert\ddot{q}\rVert_{2}^{2}-4\times 10^{-6}%
+\cdot\lVert\dot{a}\rVert_{2}^{2}-20\cdot\mathds{1}(\text{fly}),$ - 2 × 10 start_POSTSUPERSCRIPT - 7 end_POSTSUPERSCRIPT ⋅ ∥ over¨ start_ARG italic_q end_ARG ∥ start_POSTSUBSCRIPT 2 end_POSTSUBSCRIPT start_POSTSUPERSCRIPT 2 end_POSTSUPERSCRIPT - 4 × 10 start_POSTSUPERSCRIPT - 6 end_POSTSUPERSCRIPT ⋅ ∥ over˙ start_ARG italic_a end_ARG ∥ start_POSTSUBSCRIPT 2 end_POSTSUBSCRIPT start_POSTSUPERSCRIPT 2 end_POSTSUPERSCRIPT - 20 ⋅ blackboard_1 ( fly ) ,
+
+where τ 𝜏 $\tau$ italic_τ is the joint torques, τ lim subscript 𝜏
+$\tau_{\lim}$ italic_τ start_POSTSUBSCRIPT roman_lim end_POSTSUBSCRIPT is the hardware torque limits, q ˙ lim subscript ˙ 𝑞
+$\dot{q}_{\lim}$ over˙ start_ARG italic_q end_ARG start_POSTSUBSCRIPT roman_lim end_POSTSUBSCRIPT is the hardware joint velocity limits, q lim subscript 𝑞
+$q_{\lim}$ italic_q start_POSTSUBSCRIPT roman_lim end_POSTSUBSCRIPT is the hardware joint position limits, and “fly” refers to when the robot has no contact with the ground. We penalize the “fly” cases as they make the robot base uncontrollable, threatening the system’s safety.
+
+[H3]
+IV-C Training in Simulation
+
+[H4]
+IV-C 1 Simulator
+
+We use the GPU-based Isaac Gym simulator  [ 47 ] which supports us to train 1280 environments in parallel with the PPO algorithm  [ 56 ] .
+
+[H4]
+IV-C 2 Terrains
+
+Figure 2: Example training environments. The magenta points indicate the goals, and the bluegreen lines indicate the exteroceptive ray observations. Terrains from left to right: flat, low stumbling blocks, and rough.
+
+We train the agile policy with randomized terrains following a curriculum to facilitate learning. To prevent unstable gaits that over-exploits the simulation dynamics, the terrains are randomly sampled to be flat, rough, or low stumbling blocks, as shown in Figure   2 . As the difficulty level goes up from 0 to 9, the rough terrains and the stumbling blocks have larger height difference from 0  \unit cm to 7  \unit cm.
+
+[H4]
+IV-C 3 Obstacles
+
+We train the policy with cylinders of 40  \unit cm radius. For each episode we have 0 ∼ similar-to $\sim$ ∼ 8 obstacles randomly distributed in a 11  \unit × $\times$ × 5  \unit rectangle that covers the origin and the goal. To facilitate learning, we also apply a curriculum where higher difficulty levels have more obstacles.
+
+[H4]
+IV-C 4 Domain Randomization
+
+We do domain randomization  [ 67 ] for sim-to-real transfer. The randomized settings are listed in Table  II . Among these few terms, two are critical: the illusion, and the ERFI-50. The illusion makes the policy more robust to unseen geometries such as walls: it overwrites the observed ray distances by random values subject to 𝒰 ⁢ ( d goal + 0.3 , ray distance ) 𝒰
+subscript 𝑑 goal 0.3 ray distance $\mathcal{U}(d_{\text{goal}}+0.3,\text{ray distance})$ caligraphic_U ( italic_d start_POSTSUBSCRIPT goal end_POSTSUBSCRIPT + 0.3 , ray distance ) if they are larger than d goal + 0.3
+subscript 𝑑 goal 0.3 $d_{\text{goal}}+0.3$ italic_d start_POSTSUBSCRIPT goal end_POSTSUBSCRIPT + 0.3 . The ERFI-50 proposed by  Campanaro et al. [ 8 ] implicitly models the motor sim-to-real gaps with random torque perturbations, and we add a curriculum in our work to avoid impeding the early stage of learning. We also randomly bias the joint positions to model the motor encoders’ offset errors.
+
+TABLE II: Domain Randomization Settings for Agile Policy Training
+
+Term
+Value
+
+Observation
+
+   Illusion
+Enabled
+
+   Joint position noise
+
+𝒰 ⁢ ( − 0.01 , 0.01 ) 𝒰 0.01 0.01 $\mathcal{U}(-0.01,0.01)$ caligraphic_U ( - 0.01 , 0.01 )  rad
+
+   Joint velocity noise
+
+𝒰 ⁢ ( − 1.5 , 1.5 ) 𝒰 1.5 1.5 $\mathcal{U}(-1.5,1.5)$ caligraphic_U ( - 1.5 , 1.5 )  rad/ \unit
+
+   Angular velocity noise
+
+𝒰 ⁢ ( − 0.2 , 0.2 ) 𝒰 0.2 0.2 $\mathcal{U}(-0.2,0.2)$ caligraphic_U ( - 0.2 , 0.2 )  rad/ \unit
+
+   Projected gravity noise
+𝒰 ⁢ ( − 0.05 , 0.05 ) 𝒰 0.05 0.05 $\mathcal{U}(-0.05,0.05)$ caligraphic_U ( - 0.05 , 0.05 )
+
+    log $\log$ roman_log (ray distance) noise
+𝒰 ⁢ ( − 0.2 , 0.2 ) 𝒰 0.2 0.2 $\mathcal{U}(-0.2,0.2)$ caligraphic_U ( - 0.2 , 0.2 )
+
+Dynamics
+
+   ERFI-50  [ 8 ]
+
+0.78  \unit × $\times$ × difficulty level
+
+   Friction factor
+𝒰 ⁢ ( 0.4 , 1.1 ) 𝒰 0.4 1.1 $\mathcal{U}(0.4,1.1)$ caligraphic_U ( 0.4 , 1.1 )
+
+   Added base mass
+
+𝒰 ⁢ ( − 1.5 , 1.5 ) 𝒰 1.5 1.5 $\mathcal{U}(-1.5,1.5)$ caligraphic_U ( - 1.5 , 1.5 )   \unit
+
+   Joint position biases
+
+𝒰 ⁢ ( − 0.08 , 0.08 ) 𝒰 0.08 0.08 $\mathcal{U}(-0.08,0.08)$ caligraphic_U ( - 0.08 , 0.08 )  rad
+
+Episode
+
+   Episode length
+
+𝒰 ⁢ ( 7.0 , 9.0 ) 𝒰 7.0 9.0 $\mathcal{U}(7.0,9.0)$ caligraphic_U ( 7.0 , 9.0 )   \unit
+
+   Initial robot position
+x = 0 , y = 0 formulae-sequence 𝑥 0 𝑦 0 $x=0,y=0$ italic_x = 0 , italic_y = 0
+
+   Initial robot yaw
+
+𝒰 ⁢ ( − π , π ) 𝒰 𝜋 𝜋 $\mathcal{U}(-\pi,\pi)$ caligraphic_U ( - italic_π , italic_π )  rad
+
+   Initial robot twist
+
+𝒰 ⁢ ( − 0.5 , 0.5 ) 𝒰 0.5 0.5 $\mathcal{U}(-0.5,0.5)$ caligraphic_U ( - 0.5 , 0.5 )   \unit / or rad/ \unit
+
+   Goal Position
+
+x goal ∼ 𝒰 ⁢ ( 1.5 , 7.5 ) similar-to subscript 𝑥 goal 𝒰 1.5 7.5 $x_{\text{goal}}\sim\mathcal{U}(1.5,7.5)$ italic_x start_POSTSUBSCRIPT goal end_POSTSUBSCRIPT ∼ caligraphic_U ( 1.5 , 7.5 )   \unit
+
+y goal ∼ 𝒰 ⁢ ( − 2.0 , 2.0 ) similar-to subscript 𝑦 goal 𝒰 2.0 2.0 $y_{\text{goal}}\sim\mathcal{U}(-2.0,2.0)$ italic_y start_POSTSUBSCRIPT goal end_POSTSUBSCRIPT ∼ caligraphic_U ( - 2.0 , 2.0 )   \unit
+
+   Goal Heading
+
+arctan ⁡ 2 ⁢ ( y goal , x goal ) + 𝒰 ⁢ ( − 0.3 , 0.3 )
+2 subscript 𝑦 goal subscript 𝑥 goal 𝒰 0.3 0.3 $\arctan 2(y_{\text{goal}},x_{\text{goal}})+\mathcal{U}(-0.3,0.3)$ roman_arctan 2 ( italic_y start_POSTSUBSCRIPT goal end_POSTSUBSCRIPT , italic_x start_POSTSUBSCRIPT goal end_POSTSUBSCRIPT ) + caligraphic_U ( - 0.3 , 0.3 )  rad
+
+[H4]
+IV-C 5 Curriculum
+
+As mentioned above, we apply a curriculum where difficulty levels can change the terrains, the obstacle distribution, and the domain randomization. For the assignment of difficulty levels, we follow the design of   Zhang et al. [ 82 ] : when an episode terminates, the robot gets promoted to a higher level if d goal < σ tight subscript 𝑑 goal subscript 𝜎 tight $d_{\text{goal}} italic_d start_POSTSUBSCRIPT goal end_POSTSUBSCRIPT < italic_σ start_POSTSUBSCRIPT tight end_POSTSUBSCRIPT , and gets demoted to a lower level if d goal > σ soft subscript 𝑑 goal subscript 𝜎 soft $d_{\text{goal}}>\sigma_{\text{soft}}$ italic_d start_POSTSUBSCRIPT goal end_POSTSUBSCRIPT > italic_σ start_POSTSUBSCRIPT soft end_POSTSUBSCRIPT . If the robot gets promoted at the highest level, it will go to a random level, following  [ 55 ] .
+
+[H2]
+V Learning and Using Reach-Avoid Values
+
+Although the agile policy learns certain collision avoidance behaviors via corresponding rewards, it does not ensure safety. To safeguard the robot, we propose to use RA values to predict the failures, and then a recovery policy can save the robot based on the RA values.
+
+Inspired by Hsu et al. [ 30 ] , we learn RA values in a model-free way, contrasting typical approaches of model-based reachability analysis  [ 2 ] . This better suits the model-free RL-based policies. Also different from [ 30 ] , we do not learn the global RA values, but make it policy-conditioned, as mentioned in Section   III-B 4 . The learned RA value function will predict only the agile policy’s failures based on the observations.
+
+[H3]
+V-A Learning RA Values
+
+To avoid overfitting in high dimensions and make the RA values generalize, we use a reduced set of observations as the inputs of the RA value function:
+
+o RA = [ [ v ; ω ] ; G x , y c ; R ] , superscript 𝑜 RA
+
+𝑣 𝜔 subscript superscript 𝐺 𝑐
+𝑥 𝑦 𝑅 $o^{\text{RA}}=\left[\left[v;\omega\right];G^{c}_{x,y};R\right],$ italic_o start_POSTSUPERSCRIPT RA end_POSTSUPERSCRIPT = [ [ italic_v ; italic_ω ] ; italic_G start_POSTSUPERSCRIPT italic_c end_POSTSUPERSCRIPT start_POSTSUBSCRIPT italic_x , italic_y end_POSTSUBSCRIPT ; italic_R ] ,
+
+(14)
+
+i.e. , the base twists, the goal ( x , y ) 𝑥 𝑦 $(x,y)$ ( italic_x , italic_y ) position in the robot frame, and the exteroception. These components are centroidal observations that significantly influence safety and goal reaching. On the other hand, we don’t use joint-level observations (such as q 𝑞 $q$ italic_q and q ˙ ˙ 𝑞 $\dot{q}$ over˙ start_ARG italic_q end_ARG ) here because they are high-dimensional and less pertinent to goal reaching.
+We train an RA value network V ^ ^ 𝑉 $\hat{V}$ over^ start_ARG italic_V end_ARG to approximate the RA values:
+
+V RA π Agile ⁢ ( s ) ≈ V ^ ⁢ ( o RA ) . superscript subscript 𝑉 RA superscript 𝜋 Agile 𝑠 ^ 𝑉 superscript 𝑜 RA $V_{\text{RA}}^{\pi^{\text{Agile}}}(s)\approx\hat{V}(o^{\text{RA}}).$ italic_V start_POSTSUBSCRIPT RA end_POSTSUBSCRIPT start_POSTSUPERSCRIPT italic_π start_POSTSUPERSCRIPT Agile end_POSTSUPERSCRIPT end_POSTSUPERSCRIPT ( italic_s ) ≈ over^ start_ARG italic_V end_ARG ( italic_o start_POSTSUPERSCRIPT RA end_POSTSUPERSCRIPT ) .
+
+(15)
+
+Based on Equation   5 , we minimize the following loss for each episode with gradient descent:
+
+L = 1 T ⁢ ∑ t = 1 T ( V ^ ⁢ ( o t RA ) − V ^ target ) 2 , 𝐿
+1 𝑇 superscript subscript 𝑡 1 𝑇 superscript ^ 𝑉 subscript superscript 𝑜 RA 𝑡 superscript ^ 𝑉 target 2 $L=\frac{1}{T}\sum_{t=1}^{T}\left(\hat{V}(o^{\text{RA}}_{t})-\hat{V}^{\text{%
+target}}\right)^{2},$ italic_L = divide start_ARG 1 end_ARG start_ARG italic_T end_ARG ∑ start_POSTSUBSCRIPT italic_t = 1 end_POSTSUBSCRIPT start_POSTSUPERSCRIPT italic_T end_POSTSUPERSCRIPT ( over^ start_ARG italic_V end_ARG ( italic_o start_POSTSUPERSCRIPT RA end_POSTSUPERSCRIPT start_POSTSUBSCRIPT italic_t end_POSTSUBSCRIPT ) - over^ start_ARG italic_V end_ARG start_POSTSUPERSCRIPT target end_POSTSUPERSCRIPT ) start_POSTSUPERSCRIPT 2 end_POSTSUPERSCRIPT ,
+
+(16)
+
+where
+
+V ^ target = γ RA ⁢ max ⁡ { ζ ⁢ ( s t ) , min ⁡ { l ⁢ ( s t ) , V ^ old ⁢ ( o t + 1 RA ) } } + ( 1 − γ RA ) ⁢ max ⁡ { l ⁢ ( s t ) , ζ ⁢ ( s t ) } , superscript ^ 𝑉 target
+subscript 𝛾 RA 𝜁 subscript 𝑠 𝑡 𝑙 subscript 𝑠 𝑡 superscript ^ 𝑉 old subscript superscript 𝑜 RA
+𝑡 1 1 subscript 𝛾 RA 𝑙 subscript 𝑠 𝑡 𝜁 subscript 𝑠 𝑡 $\begin{split}\hat{V}^{\text{target}}=&\gamma_{\text{RA}}\max\Big{\{}\zeta(s_{t%
+}),\min\big{\{}l(s_{t}),\hat{V}^{\text{old}}(o^{\text{RA}}_{t+1})\big{\}}\Big{%
+\}}\\
+&+(1-\gamma_{\text{RA}})\max\big{\{}l(s_{t}),\zeta(s_{t})\big{\}},\end{split}$ start_ROW start_CELL over^ start_ARG italic_V end_ARG start_POSTSUPERSCRIPT target end_POSTSUPERSCRIPT = end_CELL start_CELL italic_γ start_POSTSUBSCRIPT RA end_POSTSUBSCRIPT roman_max { italic_ζ ( italic_s start_POSTSUBSCRIPT italic_t end_POSTSUBSCRIPT ) , roman_min { italic_l ( italic_s start_POSTSUBSCRIPT italic_t end_POSTSUBSCRIPT ) , over^ start_ARG italic_V end_ARG start_POSTSUPERSCRIPT old end_POSTSUPERSCRIPT ( italic_o start_POSTSUPERSCRIPT RA end_POSTSUPERSCRIPT start_POSTSUBSCRIPT italic_t + 1 end_POSTSUBSCRIPT ) } } end_CELL end_ROW start_ROW start_CELL end_CELL start_CELL + ( 1 - italic_γ start_POSTSUBSCRIPT RA end_POSTSUBSCRIPT ) roman_max { italic_l ( italic_s start_POSTSUBSCRIPT italic_t end_POSTSUBSCRIPT ) , italic_ζ ( italic_s start_POSTSUBSCRIPT italic_t end_POSTSUBSCRIPT ) } , end_CELL end_ROW
+
+(17)
+
+and we set the discount factor γ RA = 0.999999 subscript 𝛾 RA 0.999999 $\gamma_{\text{RA}}=0.999999$ italic_γ start_POSTSUBSCRIPT RA end_POSTSUBSCRIPT = 0.999999 to best approximate ℛ ⁢ 𝒜 π ⁢ ( Θ ; ℱ ) ℛ superscript 𝒜 𝜋
+Θ ℱ $\mathcal{RA}^{\pi}(\Theta;\mathcal{F})$ caligraphic_R caligraphic_A start_POSTSUPERSCRIPT italic_π end_POSTSUPERSCRIPT ( roman_Θ ; caligraphic_F ) since V RA π ⁢ ( s ) subscript superscript 𝑉 𝜋 RA 𝑠 $V^{\pi}_{\text{RA}}(s)$ italic_V start_POSTSUPERSCRIPT italic_π end_POSTSUPERSCRIPT start_POSTSUBSCRIPT RA end_POSTSUBSCRIPT ( italic_s ) converges to V RA ∗ π ⁢ ( s ) subscript superscript 𝑉 𝜋 superscript RA 𝑠 $V^{\pi}_{\text{RA}^{*}}(s)$ italic_V start_POSTSUPERSCRIPT italic_π end_POSTSUPERSCRIPT start_POSTSUBSCRIPT RA start_POSTSUPERSCRIPT ∗ end_POSTSUPERSCRIPT end_POSTSUBSCRIPT ( italic_s ) as γ RA subscript 𝛾 RA $\gamma_{\text{RA}}$ italic_γ start_POSTSUBSCRIPT RA end_POSTSUBSCRIPT approaches 1. V ^ old superscript ^ 𝑉 old $\hat{V}^{\text{old}}$ over^ start_ARG italic_V end_ARG start_POSTSUPERSCRIPT old end_POSTSUPERSCRIPT refers to V ^ ^ 𝑉 $\hat{V}$ over^ start_ARG italic_V end_ARG from previous iteration, and we set V ^ old ⁢ ( o T + 1 RA ) = + ∞ superscript ^ 𝑉 old subscript superscript 𝑜 RA
+𝑇 1
+$\hat{V}^{\text{old}}(o^{\text{RA}}_{T+1})=+\infty$ over^ start_ARG italic_V end_ARG start_POSTSUPERSCRIPT old end_POSTSUPERSCRIPT ( italic_o start_POSTSUPERSCRIPT RA end_POSTSUPERSCRIPT start_POSTSUBSCRIPT italic_T + 1 end_POSTSUBSCRIPT ) = + ∞ .
+
+Differing from [ 30 ] , our approach learns policy-conditioned reach-avoid values instead of solving policy-agnostic global
+reach-avoid value of the entire system dynamics which involves another value minimization problem over 𝒜 𝒜 $\mathcal{A}$ caligraphic_A . Our method offers several advantages: 1) simplicity: as highlighted in Equation   5 , this simplicity arises from avoiding the need to solve for the lowest value of the next state across the entire action space. 2) two-stage offline learning: our approach can be learned in a two-stage offline manner. This involves first collecting policy trajectories and then training the policy-conditioned reach-avoid value. This two-stage process enhances stability compared to the online training method presented in [ 30 ] .
+
+[H3]
+V-B Implementation
+
+According to  [ 30 ] , l ⁢ ( s ) 𝑙 𝑠 $l(s)$ italic_l ( italic_s ) and ζ ⁢ ( s ) 𝜁 𝑠 $\zeta(s)$ italic_ζ ( italic_s ) should be Lipschitz-continuous for theoretical guarantees. In our implementation, we define the l ⁢ ( s ) 𝑙 𝑠 $l(s)$ italic_l ( italic_s ) as
+
+l ⁢ ( s ) = tanh ⁡ log ⁡ d goal σ tight , 𝑙 𝑠
+subscript 𝑑 goal subscript 𝜎 tight $l(s)=\tanh{\log\frac{d_{\text{goal}}}{\sigma_{\text{tight}}}},$ italic_l ( italic_s ) = roman_tanh roman_log divide start_ARG italic_d start_POSTSUBSCRIPT goal end_POSTSUBSCRIPT end_ARG start_ARG italic_σ start_POSTSUBSCRIPT tight end_POSTSUBSCRIPT end_ARG ,
+
+(18)
+
+thereby making it Lipschitz-continuous, bounding it with ( − 1 , 1 ) 1 1 $(-1,1)$ ( - 1 , 1 ) , and setting d goal ≤ σ tight subscript 𝑑 goal subscript 𝜎 tight $d_{\text{goal}}\leq\sigma_{\text{tight}}$ italic_d start_POSTSUBSCRIPT goal end_POSTSUBSCRIPT ≤ italic_σ start_POSTSUBSCRIPT tight end_POSTSUBSCRIPT as “reach”.
+
+Regarding failures, we naturally have
+
+ζ ⁢ ( s ) = 2 ∗ 𝟙 ⁢ ( undesired collision ) − 1 . 𝜁 𝑠 2 1 undesired collision 1 $\zeta(s)=2*\mathds{1}(\text{undesired collision})-1.$ italic_ζ ( italic_s ) = 2 ∗ blackboard_1 ( undesired collision ) - 1 .
+
+(19)
+
+However, this definition violates the Lipschitz continuity. Hence, we soften the function in a hindsight way: when an undesired collision happens, the ζ 𝜁 $\zeta$ italic_ζ values for the last 10 timesteps are relabelled to be − 0.8 , − 0.6 , … , 0.8 , 1.0
+0.8 0.6 … 0.8 1.0 $-0.8,-0.6,\dots,0.8,1.0$ - 0.8 , - 0.6 , … , 0.8 , 1.0 .
+
+For RA dataset sampling, we make the obstacles distribute as in the highest difficulty level during the training of the agile policy. We roll out our trained agile policy for 200k episodes, and collect these trajectories for RA learning.
+
+Figure   3 visualizes the learned RA values for a specific set of obstacles. As the robot’s velocity changes, the landscape of RA values changes accordingly. The sign of the RA values reasonably indicates the safety for the agile policy.
+
+Figure 3: Visualization of V ^ ^ 𝑉 $\hat{V}$ over^ start_ARG italic_V end_ARG with different linear velocities and 2D positions relative to the 3 3 $3$ 3 fixed obstacles. The angular velocities are set to zero, and the relative goal commands are set to 5 5 $5$ 5  m ahead of the robot. The grey circles represent the obstacles, and the colors represent the values of V ^ ^ 𝑉 $\hat{V}$ over^ start_ARG italic_V end_ARG at corresponding 2D positions. The first row presents the RA values trained with the softened failure function ζ 𝜁 $\zeta$ italic_ζ , while the second row uses the raw one in Equation   19 . Without softening ζ 𝜁 $\zeta$ italic_ζ to approach the Lipschitz continuity, the value estimation fails to indicate collisions on the sides of obstacles and has local minima in front of the obstacles, compromising safety.
+
+[H3]
+V-C Using RA Values for Recovery
+
+RA values provide a failure prediction conditioned on the agile policy, and we propose to use RA values to guide the recovery policy. To be specific, the robot decides the optimal twist to avoid collisions using the RA value function, and employs the recovery policy to track these twist commands.
+The recovery policy is triggered as a back-up shielding policy if and only if V ^ ⁢ ( o RA ) ≥ V threshold ^ 𝑉 superscript 𝑜 RA subscript 𝑉 threshold $\hat{V}(o^{\text{RA}})\geq V_{\text{threshold}}$ over^ start_ARG italic_V end_ARG ( italic_o start_POSTSUPERSCRIPT RA end_POSTSUPERSCRIPT ) ≥ italic_V start_POSTSUBSCRIPT threshold end_POSTSUBSCRIPT . We set V threshold = − 0.05 subscript 𝑉 threshold 0.05 $V_{\text{threshold}}=-0.05$ italic_V start_POSTSUBSCRIPT threshold end_POSTSUBSCRIPT = - 0.05 to compensate for learning errors without causing over-conservative shielding.
+
+During recovery, we assume that the recovery policy is well-trained so that the robot twist is close to the command
+
+t ⁢ w c = [ v x c , v y c , 0 , 0 , 0 , ω z c ] , 𝑡 superscript 𝑤 𝑐
+superscript subscript 𝑣 𝑥 𝑐 superscript subscript 𝑣 𝑦 𝑐 0 0 0 superscript subscript 𝜔 𝑧 𝑐 $tw^{c}=[v_{x}^{c},v_{y}^{c},0,0,0,\omega_{z}^{c}],$ italic_t italic_w start_POSTSUPERSCRIPT italic_c end_POSTSUPERSCRIPT = [ italic_v start_POSTSUBSCRIPT italic_x end_POSTSUBSCRIPT start_POSTSUPERSCRIPT italic_c end_POSTSUPERSCRIPT , italic_v start_POSTSUBSCRIPT italic_y end_POSTSUBSCRIPT start_POSTSUPERSCRIPT italic_c end_POSTSUPERSCRIPT , 0 , 0 , 0 , italic_ω start_POSTSUBSCRIPT italic_z end_POSTSUBSCRIPT start_POSTSUPERSCRIPT italic_c end_POSTSUPERSCRIPT ] ,
+
+(20)
+
+and the robot should try to get closer to the goal if its twist is safe given the goal and the exteroception. Therefore, the twist command is obtained from the optimization:
+
+t ⁢ w c = arg ⁡ min ⁡ d goal future ⁢  s.t.  ⁢ V ^ ⁢ ( [ t ⁢ w c ; G x , y c ; R ] ) < V threshold , 𝑡 superscript 𝑤 𝑐 superscript subscript 𝑑 goal future  s.t.  ^ 𝑉
+𝑡 superscript 𝑤 𝑐 subscript superscript 𝐺 𝑐
+𝑥 𝑦 𝑅 subscript 𝑉 threshold $tw^{c}=\arg\min d_{\text{goal}}^{\text{future}}\text{ s.t. }\hat{V}([tw^{c};G^%
+{c}_{x,y};R]) italic_t italic_w start_POSTSUPERSCRIPT italic_c end_POSTSUPERSCRIPT = roman_arg roman_min italic_d start_POSTSUBSCRIPT goal end_POSTSUBSCRIPT start_POSTSUPERSCRIPT future end_POSTSUPERSCRIPT s.t. over^ start_ARG italic_V end_ARG ( [ italic_t italic_w start_POSTSUPERSCRIPT italic_c end_POSTSUPERSCRIPT ; italic_G start_POSTSUPERSCRIPT italic_c end_POSTSUPERSCRIPT start_POSTSUBSCRIPT italic_x , italic_y end_POSTSUBSCRIPT ; italic_R ] ) < italic_V start_POSTSUBSCRIPT threshold end_POSTSUBSCRIPT ,
+
+(21)
+
+and d goal future superscript subscript 𝑑 goal future $d_{\text{goal}}^{\text{future}}$ italic_d start_POSTSUBSCRIPT goal end_POSTSUBSCRIPT start_POSTSUPERSCRIPT future end_POSTSUPERSCRIPT refers to the approximate distance to the goal after tracking the twist command for a small amount of time  δ ⁢ t = 0.05 𝛿 𝑡 0.05 $\delta t=0.05$ italic_δ italic_t = 0.05   \unit . This is calculated based on the linearized integral of the robot displacement in the base frame:
+
+δ ⁢ x = v x c ⁢ δ ⁢ t − 0.5 ⁢ v y c ⁢ ω z c ⁢ δ ⁢ t 2 , δ ⁢ y = v y c ⁢ δ ⁢ t + 0.5 ⁢ v x c ⁢ ω z c ⁢ δ ⁢ t 2 . formulae-sequence 𝛿 𝑥 superscript subscript 𝑣 𝑥 𝑐 𝛿 𝑡 0.5 superscript subscript 𝑣 𝑦 𝑐 superscript subscript 𝜔 𝑧 𝑐 𝛿 superscript 𝑡 2 𝛿 𝑦
+superscript subscript 𝑣 𝑦 𝑐 𝛿 𝑡 0.5 superscript subscript 𝑣 𝑥 𝑐 superscript subscript 𝜔 𝑧 𝑐 𝛿 superscript 𝑡 2 $\begin{split}\delta x=v_{x}^{c}\delta t-0.5v_{y}^{c}\omega_{z}^{c}\delta t^{2}%
+,\\
+\delta y=v_{y}^{c}\delta t+0.5v_{x}^{c}\omega_{z}^{c}\delta t^{2}.\end{split}$ start_ROW start_CELL italic_δ italic_x = italic_v start_POSTSUBSCRIPT italic_x end_POSTSUBSCRIPT start_POSTSUPERSCRIPT italic_c end_POSTSUPERSCRIPT italic_δ italic_t - 0.5 italic_v start_POSTSUBSCRIPT italic_y end_POSTSUBSCRIPT start_POSTSUPERSCRIPT italic_c end_POSTSUPERSCRIPT italic_ω start_POSTSUBSCRIPT italic_z end_POSTSUBSCRIPT start_POSTSUPERSCRIPT italic_c end_POSTSUPERSCRIPT italic_δ italic_t start_POSTSUPERSCRIPT 2 end_POSTSUPERSCRIPT , end_CELL end_ROW start_ROW start_CELL italic_δ italic_y = italic_v start_POSTSUBSCRIPT italic_y end_POSTSUBSCRIPT start_POSTSUPERSCRIPT italic_c end_POSTSUPERSCRIPT italic_δ italic_t + 0.5 italic_v start_POSTSUBSCRIPT italic_x end_POSTSUBSCRIPT start_POSTSUPERSCRIPT italic_c end_POSTSUPERSCRIPT italic_ω start_POSTSUBSCRIPT italic_z end_POSTSUBSCRIPT start_POSTSUPERSCRIPT italic_c end_POSTSUPERSCRIPT italic_δ italic_t start_POSTSUPERSCRIPT 2 end_POSTSUPERSCRIPT . end_CELL end_ROW
+
+(22)
+
+In our practice, gradient descent with a Lagrangian multiplier on the constraint can solve Equation   21 within 5 steps when initialized with the current twist, thereby enabling real-time deployment. A visualization of the twist optimization process is given in Figure   7 where the searched twist consistently satisfies the safety constraint (i.e., V ^ < V threshold ^ 𝑉 subscript 𝑉 threshold $\hat{V} over^ start_ARG italic_V end_ARG < italic_V start_POSTSUBSCRIPT threshold end_POSTSUBSCRIPT ).
+
+[H2]
+VI Learning Recovery Policy
+
+The recovery policy is intended to make the robot track a given twist command as fast as possible so that it can function as a backup shielding policy, as mentioned in Section   V .
+
+[H3]
+VI-A Observation Space and Action Space
+
+The observation space of the recovery policy differs from the agile policy in that it tracks twist commands and it does not need exteroception. The recovery policy’s observation o Rec superscript 𝑜 Rec $o^{\text{Rec}}$ italic_o start_POSTSUPERSCRIPT Rec end_POSTSUPERSCRIPT consists of: the foot contacts c f subscript 𝑐 𝑓 $c_{f}$ italic_c start_POSTSUBSCRIPT italic_f end_POSTSUBSCRIPT , the base angular velocities ω 𝜔 $\omega$ italic_ω , the projected gravity in the base frame g 𝑔 $g$ italic_g , the twist commands t ⁢ w c 𝑡 superscript 𝑤 𝑐 $tw^{c}$ italic_t italic_w start_POSTSUPERSCRIPT italic_c end_POSTSUPERSCRIPT (only non-zero variables), the joint positions q 𝑞 $q$ italic_q , the joint velocities q ˙ ˙ 𝑞 $\dot{q}$ over˙ start_ARG italic_q end_ARG , and the actions a 𝑎 $a$ italic_a of the previous frame.
+
+The action space of the recovery policy is exactly the same as that of the agile policy: the 12-d joint targets. We also use an MLP as the policy network.
+
+[H3]
+VI-B Rewards
+
+Similar to the agile policy, the reward functions for the recovery policy also consist of three parts: the penalty rewards, the task rewards, and the regularization rewards. The regularization rewards and the penalty rewards remain the same, except that we allow knee contacts with the ground for maximum deceleration (e.g., LABEL:fig:firstpage (a)).
+
+The task rewards are for twist tracking:
+
+r task = 10 ⋅ r linvel − 0.5 ⋅ r angvel + 5 ⋅ r alive − 0.1 ⋅ r posture , subscript 𝑟 task
+⋅ 10 subscript 𝑟 linvel ⋅ 0.5 subscript 𝑟 angvel ⋅ 5 subscript 𝑟 alive ⋅ 0.1 subscript 𝑟 posture $r_{\text{task}}=10\cdot r_{\text{linvel}}-0.5\cdot r_{\text{angvel}}+5\cdot r_%
+{\text{alive}}-0.1\cdot r_{\text{posture}},$ italic_r start_POSTSUBSCRIPT task end_POSTSUBSCRIPT = 10 ⋅ italic_r start_POSTSUBSCRIPT linvel end_POSTSUBSCRIPT - 0.5 ⋅ italic_r start_POSTSUBSCRIPT angvel end_POSTSUBSCRIPT + 5 ⋅ italic_r start_POSTSUBSCRIPT alive end_POSTSUBSCRIPT - 0.1 ⋅ italic_r start_POSTSUBSCRIPT posture end_POSTSUBSCRIPT ,
+
+(23)
+
+i.e. , a term for tracking v x c superscript subscript 𝑣 𝑥 𝑐 $v_{x}^{c}$ italic_v start_POSTSUBSCRIPT italic_x end_POSTSUBSCRIPT start_POSTSUPERSCRIPT italic_c end_POSTSUPERSCRIPT and v y c superscript subscript 𝑣 𝑦 𝑐 $v_{y}^{c}$ italic_v start_POSTSUBSCRIPT italic_y end_POSTSUBSCRIPT start_POSTSUPERSCRIPT italic_c end_POSTSUPERSCRIPT , a term for tracking ω z c superscript subscript 𝜔 𝑧 𝑐 $\omega_{z}^{c}$ italic_ω start_POSTSUBSCRIPT italic_z end_POSTSUBSCRIPT start_POSTSUPERSCRIPT italic_c end_POSTSUPERSCRIPT , a term for staying alive, and a term for maintaining a posture to
+seamlessly switch back to the agile policy.
+
+To be specific, we have
+
+r linvel = exp ⁡ [ − ( v x − v x c ) 2 + ( v y − v y c ) 2 σ linvel 2 ] , subscript 𝑟 linvel
+
+superscript subscript 𝑣 𝑥 superscript subscript 𝑣 𝑥 𝑐 2 superscript subscript 𝑣 𝑦 superscript subscript 𝑣 𝑦 𝑐 2 superscript subscript 𝜎 linvel 2 $r_{\text{linvel}}=\exp{\left[-\frac{(v_{x}-v_{x}^{c})^{2}+(v_{y}-v_{y}^{c})^{2%
+}}{\sigma_{\text{linvel}}^{2}}\right]},$ italic_r start_POSTSUBSCRIPT linvel end_POSTSUBSCRIPT = roman_exp [ - divide start_ARG ( italic_v start_POSTSUBSCRIPT italic_x end_POSTSUBSCRIPT - italic_v start_POSTSUBSCRIPT italic_x end_POSTSUBSCRIPT start_POSTSUPERSCRIPT italic_c end_POSTSUPERSCRIPT ) start_POSTSUPERSCRIPT 2 end_POSTSUPERSCRIPT + ( italic_v start_POSTSUBSCRIPT italic_y end_POSTSUBSCRIPT - italic_v start_POSTSUBSCRIPT italic_y end_POSTSUBSCRIPT start_POSTSUPERSCRIPT italic_c end_POSTSUPERSCRIPT ) start_POSTSUPERSCRIPT 2 end_POSTSUPERSCRIPT end_ARG start_ARG italic_σ start_POSTSUBSCRIPT linvel end_POSTSUBSCRIPT start_POSTSUPERSCRIPT 2 end_POSTSUPERSCRIPT end_ARG ] ,
+
+(24)
+
+where we set σ linvel = 0.5 subscript 𝜎 linvel 0.5 $\sigma_{\text{linvel}}=0.5$ italic_σ start_POSTSUBSCRIPT linvel end_POSTSUBSCRIPT = 0.5   \unit /. For the angular velocity,
+
+r angvel = ∥ ω z − ω z c ∥ 2 2 , subscript 𝑟 angvel superscript subscript delimited-∥∥ subscript 𝜔 𝑧 superscript subscript 𝜔 𝑧 𝑐 2 2 $r_{\text{angvel}}=\lVert\omega_{z}-\omega_{z}^{c}\rVert_{2}^{2},$ italic_r start_POSTSUBSCRIPT angvel end_POSTSUBSCRIPT = ∥ italic_ω start_POSTSUBSCRIPT italic_z end_POSTSUBSCRIPT - italic_ω start_POSTSUBSCRIPT italic_z end_POSTSUBSCRIPT start_POSTSUPERSCRIPT italic_c end_POSTSUPERSCRIPT ∥ start_POSTSUBSCRIPT 2 end_POSTSUBSCRIPT start_POSTSUPERSCRIPT 2 end_POSTSUPERSCRIPT ,
+
+(25)
+
+which provides a softer landscape near the command than r linvel subscript 𝑟 linvel $r_{\text{linvel}}$ italic_r start_POSTSUBSCRIPT linvel end_POSTSUBSCRIPT . The alive term is simply
+
+r alive = 1 ⋅ 𝟙 ⁢ ( alive ) . subscript 𝑟 alive ⋅ 1 1 alive $r_{\text{alive}}=1\cdot\mathds{1}(\text{alive}).$ italic_r start_POSTSUBSCRIPT alive end_POSTSUBSCRIPT = 1 ⋅ blackboard_1 ( alive ) .
+
+(26)
+
+The posture term is
+
+r posture = ∥ q − q ¯ rec ∥ 1 , subscript 𝑟 posture subscript delimited-∥∥ 𝑞 subscript ¯ 𝑞 rec 1 $r_{\text{posture}}=\lVert q-\bar{q}_{\text{rec}}\rVert_{1},$ italic_r start_POSTSUBSCRIPT posture end_POSTSUBSCRIPT = ∥ italic_q - over¯ start_ARG italic_q end_ARG start_POSTSUBSCRIPT rec end_POSTSUBSCRIPT ∥ start_POSTSUBSCRIPT 1 end_POSTSUBSCRIPT ,
+
+(27)
+
+where q ¯ rec subscript ¯ 𝑞 rec $\bar{q}_{\text{rec}}$ over¯ start_ARG italic_q end_ARG start_POSTSUBSCRIPT rec end_POSTSUBSCRIPT is a nominal standing pose with low height allowing the robot to switch back to the agile policy seamlessly.
+
+[H3]
+VI-C Training in Simulation
+
+The simulation settings for training the recovery policy are similar to those for the agile policy. The differences lie in:
+
+[H4]
+VI-C 1 Domain Randomization
+
+The observation noises and the dynamic randomization do not change. The episode length is changed to 2  \unit , and there are randomized initial roll and pitch angles subject to 𝒰 ⁢ ( − π / 6 , π / 6 ) 𝒰
+𝜋 6
+𝜋 6 $\mathcal{U}(-\pi/6,\pi/6)$ caligraphic_U ( - italic_π / 6 , italic_π / 6 ) rad. The randomization ranges are also changed for initial v x ∼ 𝒰 ⁢ ( − 0.5 , 5.5 ) similar-to subscript 𝑣 𝑥 𝒰 0.5 5.5 $v_{x}\sim\mathcal{U}(-0.5,5.5)$ italic_v start_POSTSUBSCRIPT italic_x end_POSTSUBSCRIPT ∼ caligraphic_U ( - 0.5 , 5.5 )  m/s and initial ω ∼ 𝒰 ⁢ ( − 1.0 , 1.0 ) similar-to 𝜔 𝒰 1.0 1.0 $\omega\sim\mathcal{U}(-1.0,1.0)$ italic_ω ∼ caligraphic_U ( - 1.0 , 1.0 )  rad/s. These changes better accommodate the states that can trigger the recovery policy during the agile running. The ranges of sampling commands are v x c ∼ 𝒰 ⁢ ( − 1.5 , 1.5 ) similar-to superscript subscript 𝑣 𝑥 𝑐 𝒰 1.5 1.5 $v_{x}^{c}\sim\mathcal{U}(-1.5,1.5)$ italic_v start_POSTSUBSCRIPT italic_x end_POSTSUBSCRIPT start_POSTSUPERSCRIPT italic_c end_POSTSUPERSCRIPT ∼ caligraphic_U ( - 1.5 , 1.5 )  m/s, v y c ∼ 𝒰 ⁢ ( − 0.3 , 0.3 ) similar-to superscript subscript 𝑣 𝑦 𝑐 𝒰 0.3 0.3 $v_{y}^{c}\sim\mathcal{U}(-0.3,0.3)$ italic_v start_POSTSUBSCRIPT italic_y end_POSTSUBSCRIPT start_POSTSUPERSCRIPT italic_c end_POSTSUPERSCRIPT ∼ caligraphic_U ( - 0.3 , 0.3 )  m/s, and ω z c ∼ 𝒰 ⁢ ( − 3.0 , 3.0 ) similar-to superscript subscript 𝜔 𝑧 𝑐 𝒰 3.0 3.0 $\omega_{z}^{c}~{}\sim\mathcal{U}(-3.0,3.0)$ italic_ω start_POSTSUBSCRIPT italic_z end_POSTSUBSCRIPT start_POSTSUPERSCRIPT italic_c end_POSTSUPERSCRIPT ∼ caligraphic_U ( - 3.0 , 3.0 )  rad/s.
+
+[H4]
+VI-C 2 Curriculum
+
+The curriculum still exists for terrains and domain randomization. However, the assignment is changed: the robot gets promoted if the velocity tracking error is smaller than 0.7 ⁢ σ linvel 0.7 subscript 𝜎 linvel $0.7\sigma_{\text{linvel}}$ 0.7 italic_σ start_POSTSUBSCRIPT linvel end_POSTSUBSCRIPT , and gets demoted if it falls over.
+
+[H2]
+VII Perception
+
+As mentioned in Section   IV and Section   V , both the agile policy and the RA value network use the exteroceptive 11-d ray distances as part of the observations, with access to their ground truth values during training. These rays are horizontally cast from the robot base, with directions evenly spaced in [ − π 4 , π 4 ]
+𝜋 4
+𝜋 4 $[-\frac{\pi}{4},\frac{\pi}{4}]$ [ - divide start_ARG italic_π end_ARG start_ARG 4 end_ARG , divide start_ARG italic_π end_ARG start_ARG 4 end_ARG ] .
+
+However, such ray distances are not directly available during deployment, and we need to train a ray-prediction network to predict them from depth images, as mentioned in Section   III-C .
+Such a design leads to the following benefits:
+
+1.
+
+We only need to tune the ray-prediction network to handle high-dimensional image noises by data augmentation.
+
+2.
+
+The representation is highly interpretable, allowing humans to supervise.
+
+3.
+
+The agile policy and the RA value network are easier to train with low-dimensional inputs.
+
+4.
+
+Compared to costly image rendering in simulation, the ray distances are easy to compute and save training time.
+
+Besides, although ray distances are similar to sparse LiDAR readings, we use cameras instead of LiDARs because a lightweight low-cost camera can easily reach a high FPS, which is important in high-speed collision avoidance.
+
+We present details for training the ray-prediction network in this section.
+
+[H3]
+VII-A Data Collection
+
+Figure 4: Various obstacles used for ray-prediction data collection.
+
+Figure 5: Illustration of four kinds of image augmentation used for depth-based ray-prediction training.
+
+To train our ray-prediction network, we collect a dataset of pairs of depth images and ray distances (as shown in Figure   1 (a)) by running the agile policy in simulation. The ray-prediction network can then be trained in a supervised way. To facilitate generalization, as shown in Figure   4 , we replace the cylinders with objects of different shapes during data collection.
+
+[H3]
+VII-B Data Augmentation for Sim-to-Real Transfer
+
+The real-world depth images collected from cameras are far more noisy than the rendered depth images in simulation  [ 28 ] .
+To make the ray-prediction network adapt better to real-world depth images, we apply four data augmentation techniques during training, as shown in Figure   5 : 1) horizontal flip; 2) random erase; 3) Gaussian blur; 4) Gaussian noise.
+For deployment, we apply hole filling  [ 62 ] to further reduce the gap of depth images between the simulation and the real world.
+
+TABLE III: Benchmarked Comparison in Simulation
+
+Success Rate (%)
+Collision Rate (%)
+Timeout Rate (%)
+
+v ¯ peak subscript ¯ 𝑣 peak $\bar{v}_{\text{peak}}$ over¯ start_ARG italic_v end_ARG start_POSTSUBSCRIPT peak end_POSTSUBSCRIPT of Success (m/s)
+
+v ¯ ¯ 𝑣 $\bar{v}$ over¯ start_ARG italic_v end_ARG of Success (m/s)
+
+ABS-a
+78.9 ± plus-or-minus $\pm$ ± 1.4
+4.4 ± plus-or-minus $\pm$ ± 0.5
+16.7 ± plus-or-minus $\pm$ ± 1.9
+3.74 ± plus-or-minus $\pm$ ± 0.02
+2.15 ± plus-or-minus $\pm$ ± 0.04
+
+ABS-n
+79.1 ± plus-or-minus $\pm$ ± 4.4
+5.7 ± plus-or-minus $\pm$ ± 2.9
+15.2 ± plus-or-minus $\pm$ ± 2.1
+3.48 ± plus-or-minus $\pm$ ± 0.06
+2.08 ± plus-or-minus $\pm$ ± 0.01
+
+ABS-c
+85.8 ± plus-or-minus $\pm$ ± 5.6
+2.9 ± plus-or-minus $\pm$ ± 0.7
+11.3 ± plus-or-minus $\pm$ ± 5.1
+2.98 ± plus-or-minus $\pm$ ± 0.12
+1.87 ± plus-or-minus $\pm$ ± 0.03
+
+π Agile superscript 𝜋 Agile $\pi^{\text{Agile}}$ italic_π start_POSTSUPERSCRIPT Agile end_POSTSUPERSCRIPT -a
+73.3 ± plus-or-minus $\pm$ ± 4.3
+26.1 ± plus-or-minus $\pm$ ± 4.4
+0.6 ± plus-or-minus $\pm$ ± 0.1
+3.83 ± plus-or-minus $\pm$ ± 0.03
+2.55 ± plus-or-minus $\pm$ ± 0.03
+
+π Agile superscript 𝜋 Agile $\pi^{\text{Agile}}$ italic_π start_POSTSUPERSCRIPT Agile end_POSTSUPERSCRIPT -n
+77.3 ± plus-or-minus $\pm$ ± 4.2
+21.7 ± plus-or-minus $\pm$ ± 3.9
+1.0 ± plus-or-minus $\pm$ ± 0.4
+3.55 ± plus-or-minus $\pm$ ± 0.04
+2.39 ± plus-or-minus $\pm$ ± 0.04
+
+π Agile superscript 𝜋 Agile $\pi^{\text{Agile}}$ italic_π start_POSTSUPERSCRIPT Agile end_POSTSUPERSCRIPT -c
+83.2 ± plus-or-minus $\pm$ ± 1.7
+15.5 ± plus-or-minus $\pm$ ± 2.0
+1.3 ± plus-or-minus $\pm$ ± 0.6
+3.04 ± plus-or-minus $\pm$ ± 0.13
+2.04 ± plus-or-minus $\pm$ ± 0.08
+
+LAG-a
+82.5 ± plus-or-minus $\pm$ ± 6.0
+10.9 ± plus-or-minus $\pm$ ± 2.6
+6.6 ± plus-or-minus $\pm$ ± 4.5
+2.70 ± plus-or-minus $\pm$ ± 0.13
+1.69 ± plus-or-minus $\pm$ ± 0.09
+
+LAG-n
+77.4 ± plus-or-minus $\pm$ ± 11.5
+9.1 ± plus-or-minus $\pm$ ± 1.8
+13.5 ± plus-or-minus $\pm$ ± 13.0
+2.45 ± plus-or-minus $\pm$ ± 0.07
+1.41 ± plus-or-minus $\pm$ ± 0.03
+
+LAG-c
+49.1 ± plus-or-minus $\pm$ ± 8.4
+7.4 ± plus-or-minus $\pm$ ± 2.7
+43.5 ± plus-or-minus $\pm$ ± 11.1
+2.45 ± plus-or-minus $\pm$ ± 0.10
+1.12 ± plus-or-minus $\pm$ ± 0.08
+
+*Bold values: the mean falls within the range of top1’s mean ± plus-or-minus $\pm$ ± top1’s std.
+
+[H3]
+VII-C Other Implementation Details
+
+To make the network focus more on close obstacles, we take the logarithm of depth values as the NN inputs, and the logarithm of ray distances as the outputs, with the mean squared error as the loss function.
+
+We finetune ResNet-18  [ 27 ] with pretrained weights to train the model. The images are downsampled to [ 160 , 90 ] 160 90 $[160,90]$ [ 160 , 90 ] resolution both in simulation and during deployment.
+
+[H2]
+VIII Experiments
+
+[H3]
+VIII-A Baselines
+
+For experimental results, we consider three settings:
+
+1.
+
+Our ABS system, with both the agile policy and the recovery policy;
+
+2.
+
+Our agile policy π Agile superscript 𝜋 Agile $\pi^{\text{Agile}}$ italic_π start_POSTSUPERSCRIPT Agile end_POSTSUPERSCRIPT only;
+
+3.
+
+“LAG”: we use PPO-Lagrangian  [ 53 ] to train end-to-end safe RL policies with the agile policy’s formulation.
+
+By comparing (2) and (3), we can see how agility and safety trade off without external modules, forming a boundary of agility and safety. With the help of RA values and the recovery policy, we expect (1) to break this boundary with a high safety gain: it should be as agile as (2) in safe cases, and shield the robot in risky cases.
+
+Note that the three settings here are all based on what we propose. A detailed comparison between our agile policy and the previous state-of-the-art (SOTA) agile running policy  [ 48 ] is made in Section   IX-A 1 .
+
+[H3]
+VIII-B Simulation Experiments
+
+[H4]
+VIII-B 1 Quantitative results
+
+We test the policies trained with different settings in simulation. To better show the agility-safety boundary, we introduce 3 variants for each setting: an aggressive one (“-a”) doubling the agile reward term r agile subscript 𝑟 agile $r_{\text{agile}}$ italic_r start_POSTSUBSCRIPT agile end_POSTSUBSCRIPT , a nominal one (“-n”), and a conservative one (“-c”) halving the r agile subscript 𝑟 agile $r_{\text{agile}}$ italic_r start_POSTSUBSCRIPT agile end_POSTSUBSCRIPT . Regarding the obstacles, we distribute eight obstacles within a 5.5  \unit × $\times$ × 4  \unit rectangle (during training it was 11  \unit × $\times$ × 5  \unit ), so the test cases are in distribution but much harder than most cases during training.
+
+Figure 6: Illustration of agility-safety trade-off in benchmarked comparison. Agility is quantified by the average speed achieved in success cases while safety is represented by the non-collision rate. Points indicate the mean values, and error bars indicate the std values.
+
+Figure 7: An example case in simulation where π Agile superscript 𝜋 Agile $\pi^{\text{Agile}}$ italic_π start_POSTSUPERSCRIPT Agile end_POSTSUPERSCRIPT fails to reach the goal.
+a) Trajectories of ABS and other baselines, with RA values visualized for ABS.
+b) The velocity-time curves showing that ABS is much faster than the LAG baseline.
+c) Illustrations of the RA value landscape when the recovery policy is triggered at (I) and (II), projected in the v x − ω z subscript 𝑣 𝑥 subscript 𝜔 𝑧 $v_{x}-\omega_{z}$ italic_v start_POSTSUBSCRIPT italic_x end_POSTSUBSCRIPT - italic_ω start_POSTSUBSCRIPT italic_z end_POSTSUBSCRIPT plane and the v x − v y subscript 𝑣 𝑥 subscript 𝑣 𝑦 $v_{x}-v_{y}$ italic_v start_POSTSUBSCRIPT italic_x end_POSTSUBSCRIPT - italic_v start_POSTSUBSCRIPT italic_y end_POSTSUBSCRIPT plane.
+We show the initial twist before search ( i.e. , the current twist of the robot base) and the searched commands based on Equation   21 .
+
+The results are reported in Table  III and Figure   6 . There are three possible outcomes for an episode: success, collision, or timeout. Trajectories that do not trigger success or collision criteria within the episode length are labelled as “timeout”. We report the success rate, the collision rate, the timeout rate, the average peak velocity for success cases, and the average speed for success cases as the metrics. For each setting, the mean and std values are calculated over 3 policies trained with different seeds, and the metrics are obtained via testing for 10k random episodes.
+
+The results indicate that, no matter how the reward weights are tuned or whether the RL algorithm is constrained by safe exploration, the agility and the safety trade off within a boundary. Yet, with our RA values and the recovery policy as a safeguard, we can break this boundary and get a substantial improvement in safety at the cost of only a minor decrease in agility.
+
+Note that the variants are only introduced to show the boundary here. In the following parts, we will only use the nominal ones.
+
+[H4]
+VIII-B 2 Example Case
+
+We present an example case of ABS and other baselines in simulation, where the robot starting from ( 0 , 0 ) 0 0 $(0,0)$ ( 0 , 0 ) needs to run through 8 8 $8$ 8 obstacles to reach the goal ( 7 , 0 ) 7 0 $(7,0)$ ( 7 , 0 ) , as shown in Figure   7 . The robot needs to first go through an open space, followed by two tight spaces, and then another open space. In this case, the π Agile superscript 𝜋 Agile $\pi^{\text{Agile}}$ italic_π start_POSTSUPERSCRIPT Agile end_POSTSUPERSCRIPT baseline runs fast but collides near the second tight space. The LAG baseline runs much slower than ABS. In contrast, our proposed ABS runs fast in the open spaces, and slows down in the tight spaces for safety thanks to the shielding of RA values and the recovery policy. Figure   7 (c) demonstrates the RA value landscape with respect to twist commands when the recovery policy is activated, where the searched twist consistently satisfies the safety constraint (i.e., V ^ < V threshold ^ 𝑉 subscript 𝑉 threshold $\hat{V} over^ start_ARG italic_V end_ARG < italic_V start_POSTSUBSCRIPT threshold end_POSTSUBSCRIPT ).
+
+[H3]
+VIII-C Real-World Experiments
+
+[H4]
+VIII-C 1 Hardware setup
+
+We use the Unitree Go1 for our experiments.
+The robot is equipped a Jetson Orin NX for onboard computation and a ZED Mini Stereo Camera for depth and odometry sensing.
+We employ the ZED odometry module to online update the relative goal commands for the agile policy, with its difference as the velocity estimation.
+We use Unitree’s built-in PD controller, with K p = 30 subscript 𝐾 𝑝 30 $K_{p}=30$ italic_K start_POSTSUBSCRIPT italic_p end_POSTSUBSCRIPT = 30 and K d = 0.65 subscript 𝐾 𝑑 0.65 $K_{d}=0.65$ italic_K start_POSTSUBSCRIPT italic_d end_POSTSUBSCRIPT = 0.65 .
+
+[H4]
+VIII-C 2 Results
+
+Figure 8: We evaluate ABS and other baselines in the real world with two indoor testbeds, one outdoor testbed, and repetitive speed tests. Indoor (a) is a dim and narrow corridor, Indoor (b) is a hall with furnitures, and Outdoor is an open space on the playground with few obstacles. ABS achieves the best safety across three testbeds, with faster speeds compared to the LAG baseline.
+
+Figure 9: Robustness Tests of our ABS system, a) in snowy terrain,s b) bearing a 12 12 $12$ 12 -kg payload, c) against a ball hit when running, and d) withstand a kick when standing at the goal.
+
+Across two indoor and one outdoor testbeds, ABS demonstrates superior overall performance as shown in Figure   8 , achieving the highest success rates and the lowest collision rates. Specifically, ABS consistently scores either 9 or 10 out of 10 in success rates across all environments, with minimal collisions, indicating robustness and reliability in the real world.
+
+Without the safety shield, the agile policy π Agile subscript 𝜋 Agile $\pi_{\text{Agile}}$ italic_π start_POSTSUBSCRIPT Agile end_POSTSUBSCRIPT achieves the fastest running speed at the cost of more collisions. LAG outperforms π Agile subscript 𝜋 Agile $\pi_{\text{Agile}}$ italic_π start_POSTSUBSCRIPT Agile end_POSTSUBSCRIPT in safety but has slower speeds, and falls short in both safety and agility compared to ABS. ABS achieves high speed with high safety, and generalizes to dynamic obstacles, as shown in LABEL:fig:firstpage .
+
+[H4]
+VIII-C 3 Robustness
+
+Our ABS system can work on the slippery icy snow, bear a 12 12 $12$ 12 -kg payload (equal to its own weight), and withstand perturbations, as shown in Figure   9 . These tests demonstrate the robustness of our system.
+
+[H2]
+IX Extensive Studies and Analyses
+
+[H3]
+IX-A Maximizing Agility
+
+[H4]
+IX-A 1 Goal-Reaching v.s. Velocity-Tracking
+
+Velocity-tracking is the most commonly used formulation of locomotion controllers  [ 55 , 48 , 50 , 41 ] , and is also adopted for our recovery policy. However, for the agile policy, we claim that goal-reaching is a better choice because it does not decouple locomotion and navigation for collision avoidance and can fully unleash the agility that is learned. Moreover, we empirically find that the goal-reaching formulation benefits sim-to-real transfer as it finds a better gait pattern for high-speed running.
+
+With the SOTA agile velocity-tracking policy in  [ 48 ] as a baseline (referred to as “rapid”), we make detailed comparisons in Table  IV . For fair comparison, we train “rapid” with the combination of our regularization rewards and the task rewards in  [ 48 ] , use the same action space for two policies, and remove the temporal information and system identification in  [ 48 ] .
+
+TABLE IV: Goal-Reaching Policy v.s. Velocity-Tracking Policy
+
+Term
+Our π Agile superscript 𝜋 Agile $\pi^{\text{Agile}}$ italic_π start_POSTSUPERSCRIPT Agile end_POSTSUPERSCRIPT
+
+Rapid  [ 48 ]
+
+Gait patterm
+gallop
+near trot
+
+Max #. uncontrollable DoFs
+𝟏 1 $\mathbf{1}$ bold_1
+3 3 $3$ 3
+
+Peak vel. in simulation
+
+4.0 4.0 $4.0$ 4.0  m/s
+
+4.1 4.1 $\mathbf{4.1}$ bold_4.1  m/s
+
+Peak torque in simulation
+
+23.5 23.5 $\mathbf{23.5}$ bold_23.5  Nm
+
+35.5 Nm
+
+Peak joint vel. in simulation
+
+22.0 22.0 $\mathbf{22.0}$ bold_22.0  rad/s
+
+30.0 rad/s
+
+Peak vel. in real world
+
+3.1 3.1 $\mathbf{3.1}$ bold_3.1  m/s
+
+2.5 2.5 $2.5$ 2.5  m/s
+
+Collision avoidance
+as trained
+need high-level commands
+
+Fully unleashed agility
+as trained
+non-trivial for high level
+
+Changing vel. for steering
+in distribution
+out of distribution
+
+Curriculum learning
+straightforward
+carefully designed
+
+[H4]
+IX-A 2 Effects of illusion and ERFI-50 randomization
+
+Two key components we add in domain randomization to help sim-to-real transfer is the illusion and the ERFI-50. As shown in Figure   10 , without the illusion, the robot will sometimes tremble near a wall which it has never seen in simulation. Without ERFI-50, the robot will hit the ground with its head during running due to the sim-to-real gap in motor dynamics.
+
+Figure 10: Effects of illusion and ERFI-50 randomization. The robot will tremble near a wall without illusion randomization and will hit the ground during running without ERFI-50 randomization.
+
+[H3]
+IX-B Extensive Studies on RA Values
+
+[H4]
+IX-B 1 Selecting safety threshold
+
+For safety shielding, we choose V threshold = − 0.05 subscript 𝑉 threshold 0.05 $V_{\text{threshold}}=-0.05$ italic_V start_POSTSUBSCRIPT threshold end_POSTSUBSCRIPT = - 0.05 . Theoretically, this threshold captures the conservativeness of the switching strategy and the discrepancy between the true reach-avoid value and its learned approximation.
+Our framework, however, demonstrates robustness to the selection of V threshold subscript 𝑉 threshold $V_{\text{threshold}}$ italic_V start_POSTSUBSCRIPT threshold end_POSTSUBSCRIPT , as evidenced by Table   VI where scanning V threshold subscript 𝑉 threshold $V_{\text{threshold}}$ italic_V start_POSTSUBSCRIPT threshold end_POSTSUBSCRIPT from − 0.001 0.001 $-0.001$ - 0.001 to − 0.1 0.1 $-0.1$ - 0.1 brings no significant change in the overall performance. For a big value ( 0.1 0.1 $0.1$ 0.1 is considered big given that V ^ ^ 𝑉 $\hat{V}$ over^ start_ARG italic_V end_ARG is bounded between − 1 1 $-1$ - 1 and 1 1 $1$ 1 ), the collision rate slightly decreases as expected whereas the success rate also slightly decreases.
+
+TABLE V: Effects of Different V threshold subscript 𝑉 threshold $V_{\text{threshold}}$ italic_V start_POSTSUBSCRIPT threshold end_POSTSUBSCRIPT on ABS
+
+V threshold subscript 𝑉 threshold $V_{\text{threshold}}$ italic_V start_POSTSUBSCRIPT threshold end_POSTSUBSCRIPT
+-0.001
+-0.01
+-0.05
+-0.1
+
+Success Rate (%)
+78.0 ± plus-or-minus $\pm$ ± 2.1
+78.1 ± plus-or-minus $\pm$ ± 3.4
+79.1 ± plus-or-minus $\pm$ ± 4.4
+75.8 ± plus-or-minus $\pm$ ± 2.0
+
+Collision Rate (%)
+5.0 ± plus-or-minus $\pm$ ± 0.6
+5.8 ± plus-or-minus $\pm$ ± 1.9
+5.7 ± plus-or-minus $\pm$ ± 2.9
+4.3 ± plus-or-minus $\pm$ ± 0.6
+
+v ¯ peak subscript ¯ 𝑣 peak $\bar{v}_{\text{peak}}$ over¯ start_ARG italic_v end_ARG start_POSTSUBSCRIPT peak end_POSTSUBSCRIPT of Success (m/s)
+3.42 ± plus-or-minus $\pm$ ± 0.06
+3.46 ± plus-or-minus $\pm$ ± 0.08
+3.48 ± plus-or-minus $\pm$ ± 0.06
+3.42 ± plus-or-minus $\pm$ ± 0.05
+
+v ¯ ¯ 𝑣 $\bar{v}$ over¯ start_ARG italic_v end_ARG of Success (m/s)
+2.08 ± plus-or-minus $\pm$ ± 0.02
+2.08 ± plus-or-minus $\pm$ ± 0.01
+2.08 ± plus-or-minus $\pm$ ± 0.01
+2.05 ± plus-or-minus $\pm$ ± 0.03
+
+[H4]
+IX-B 2 Soft Lipschitz continuity for the failure indicator
+
+In [ 20 ] , the Lipschitz continuity is used to prove the existence and uniqueness of a solution to the value function. In our paper, we soften the discrete collision indicator to approach the Lipschitz continuity, and ablate its effects here. As shown in Table   V , this technique significantly enhances the safety of our system while slightly increasing the conservativeness, corroborating the observations made in Figure   3 .
+
+TABLE VI: Effects of Softened Failure Indicator on ABS
+
+ABS w/ softened ζ 𝜁 $\zeta$ italic_ζ
+
+ABS w/o softened ζ 𝜁 $\zeta$ italic_ζ
+
+π Agile superscript 𝜋 Agile $\pi^{\text{Agile}}$ italic_π start_POSTSUPERSCRIPT Agile end_POSTSUPERSCRIPT
+
+Success Rate (%)
+79.1 ± plus-or-minus $\pm$ ± 4.4
+81.7 ± plus-or-minus $\pm$ ± 1.3
+77.3 ± plus-or-minus $\pm$ ± 4.2
+
+Collision Rate (%)
+5.7 ± plus-or-minus $\pm$ ± 2.9
+14.7 ± plus-or-minus $\pm$ ± 1.5
+21.7 ± plus-or-minus $\pm$ ± 3.9
+
+v ¯ peak subscript ¯ 𝑣 peak $\bar{v}_{\text{peak}}$ over¯ start_ARG italic_v end_ARG start_POSTSUBSCRIPT peak end_POSTSUBSCRIPT of Success (m/s)
+3.48 ± plus-or-minus $\pm$ ± 0.06
+3.45 ± plus-or-minus $\pm$ ± 0.06
+3.55 ± plus-or-minus $\pm$ ± 0.04
+
+v ¯ ¯ 𝑣 $\bar{v}$ over¯ start_ARG italic_v end_ARG of Success (m/s)
+2.08 ± plus-or-minus $\pm$ ± 0.01
+2.27 ± plus-or-minus $\pm$ ± 0.03
+2.39 ± plus-or-minus $\pm$ ± 0.04
+
+[H4]
+IX-B 3 Can RA values shield LAG baseline
+
+Given that our framework is general in shielding the goal-reaching policy with RA values and the recovery policy, it can also shield the LAG baseline, which makes a variant of ABS with a cost-critic. We present the results of shielded LAG in Table   VII , showcasing improved safety over LAG despite slightly reduced agility. The LAG+RA setting can still reach an average speed of > 1 absent 1 $>1$ > 1  m/s, demonstrating the power of our ABS framework compared to existing works.
+
+TABLE VII: Effects of RA Shielding on LAG
+
+ABS
+LAG
+LAG+RA
+
+Success Rate (%)
+79.1 ± plus-or-minus $\pm$ ± 4.4
+77.4 ± plus-or-minus $\pm$ ± 11.5
+70.5 ± plus-or-minus $\pm$ ± 7.7
+
+Collision Rate (%)
+5.7 ± plus-or-minus $\pm$ ± 2.9
+9.1 ± plus-or-minus $\pm$ ± 1.8
+2.8 ± plus-or-minus $\pm$ ± 1.2
+
+v ¯ peak subscript ¯ 𝑣 peak $\bar{v}_{\text{peak}}$ over¯ start_ARG italic_v end_ARG start_POSTSUBSCRIPT peak end_POSTSUBSCRIPT of Success (m/s)
+3.48 ± plus-or-minus $\pm$ ± 0.06
+2.45 ± plus-or-minus $\pm$ ± 0.07
+2.40 ± plus-or-minus $\pm$ ± 0.11
+
+v ¯ ¯ 𝑣 $\bar{v}$ over¯ start_ARG italic_v end_ARG of Success (m/s)
+2.08 ± plus-or-minus $\pm$ ± 0.01
+1.41 ± plus-or-minus $\pm$ ± 0.03
+1.22 ± plus-or-minus $\pm$ ± 0.08
+
+TABLE VIII: Performance Metrics for Different Network Architectures and Training Approaches
+
+[flushleft]
+
+Architecture
+Test Set MSE
+Inference Time (ms)
+
+EfficientNet-B0*
+3.627 × 10 − 2 3.627 superscript 10 2 $3.627\times 10^{-2}$ 3.627 × 10 start_POSTSUPERSCRIPT - 2 end_POSTSUPERSCRIPT
+19
+
+MobileNet-V2*
+3.387 × 10 − 2 3.387 superscript 10 2 $3.387\times 10^{-2}$ 3.387 × 10 start_POSTSUPERSCRIPT - 2 end_POSTSUPERSCRIPT
+15
+
+ResNet-34
+3.081 × 10 − 2 3.081 superscript 10 2 $3.081\times 10^{-2}$ 3.081 × 10 start_POSTSUPERSCRIPT - 2 end_POSTSUPERSCRIPT
+14
+
+ResNet-18
+3.238 × 10 − 2 3.238 superscript 10 2 $3.238\times 10^{-2}$ 3.238 × 10 start_POSTSUPERSCRIPT - 2 end_POSTSUPERSCRIPT
+9
+
+ResNet-18 (w/o pretraining)
+3.526 × 10 − 2 3.526 superscript 10 2 $3.526\times 10^{-2}$ 3.526 × 10 start_POSTSUPERSCRIPT - 2 end_POSTSUPERSCRIPT
+9
+
+ResNet-18 (w/o augmentation)
+3.393 × 10 − 2 3.393 superscript 10 2 $3.393\times 10^{-2}$ 3.393 × 10 start_POSTSUPERSCRIPT - 2 end_POSTSUPERSCRIPT
+9
+
+*
+
+We use the PyTorch-ONNX pipeline where the implementations of these network architectures may be not fully optimized.
+
+Figure 11: Steering the robot with a command sequence “Forward”-“Rapid Right Turn”-“Forward”. The robot can reach > 3 absent 3 $>3$ > 3  m/s when running forward and > 6 absent 6 $>6$ > 6 rad/s when turning rapidly.
+
+TABLE IX: Goal Commands for Instant Steering
+
+Steering
+Goal x 𝑥 $x$ italic_x (m)
+Goal y 𝑦 $y$ italic_y (m)
+Goal Heading (rad)
+
+Forward
+5 5 $5$ 5
+0 0
+0 0
+
+Stop
+0 0
+0 0
+0 0
+
+Left Turn
+2 2 $2$ 2
+1.5 1.5 $1.5$ 1.5
+π 2
+𝜋 2 $\frac{\pi}{2}$ divide start_ARG italic_π end_ARG start_ARG 2 end_ARG
+
+Rapid Left Turn
+− 2 2 $-2$ - 2
+0 0
+3 3 $3$ 3
+
+Right Turn
+2 2 $2$ 2
+− 1.5 1.5 $-1.5$ - 1.5
+− π 2
+𝜋 2 $-\frac{\pi}{2}$ - divide start_ARG italic_π end_ARG start_ARG 2 end_ARG
+
+Rapid Right Turn
+− 2 2 $-2$ - 2
+0 0
+− 3 3 $-3$ - 3
+
+[H3]
+IX-C Enhancing Perception Training
+
+In refining our ray-prediction network training, we systematically examine several factors: 1) network architecture, 2) pretrained weights, and 3) data augmentation. The comparative results, detailed in Table   VIII , underscore the significance of both pretrained weights and data augmentation in enhancing the accuracy of the network.
+
+Regarding the network size, larger networks improve the prediction accuracy at the cost of inference time. Note that the reported inference time in Table   VIII was measured on Jetson Orin NX exclusively for perception inference. In practical deployment where computational resources are shared among various tasks, the actual update frequency can be considerably lower.
+For real-time high-speed locomotion, we opt for ResNet-18, balancing accuracy and responsiveness in dynamic environments.
+
+[H3]
+IX-D Instant Steering via Commands
+
+As mentioned in Section   IV , we can change our goal commands even in the run time. Thanks to our single-frame observations and randomization settings, we can easily overwrite goal commands to achieve instant agile steering, as presented in Table   IX . This enables direct human involvement similar to the velocity-tracking formulation, and Figure   11 showcases such operations in the real world.
+
+[H3]
+IX-E Failure Cases and Limitations
+
+First, when the obstacles are too dense and form a local minimum, our policy can easily fail, which is also reflected by the high timeout rates in the results. This is common in local navigation planners  [ 83 , 49 ] though, and a potential solution can be to add memory  [ 74 ] or introduce a global hint  [ 70 ] .
+
+Second, our generalization to dynamic environments are due to the shielding of RA values and the recovery policy. The RA values are learned with static obstacles, and can only generalize to quasi-static environments.
+If a dynamic object moves faster than the velocity limit of the recovery policy, the collision may happen. A potential solution is to predict the motions of the obstacles in the future  [ 40 , 59 ] .
+
+Third, we limit the robot behaviors to only 2D locomotion and constrain the motions to have no flying phase. For 3D terrains such as stairs and gaps, the problem can be far more challenging because the locomotion skills and the collision avoidance are coupled.
+
+Fourth, implicit system identification techniques  [ 41 , 50 , 48 , 39 ] can leverage temporal information to represent real-world dynamics and facilitate sim-to-real transfer, but it is non-trivial to incorporate them into our system.
+This requires a latent embedding of the temporal information, which is hard to deal with for the RA module. The policy switch can also make the embedding out of distribution for the policies.
+
+Fifth, the vision system needs further improvement. In the Indoor (a) testbed, the only collision of ABS is due to the “undetected” objects by the ray-prediction network as the corridor is quite dim. Beside the network, the system can also be completed by adding more cameras around the body. In this way, the robot may also dodge the obstacles come from behind or the side. Event cameras may also help in highly dynamic scenarios, e.g., when dodging a high-speed ball  [ 19 ]
+
+[H2]
+X Conclusion
+
+In this paper, we achieve safe high-speed quadrupedal locomotion in cluttered environments. Our framework ABS employs a dual-policy setup where the agile policy enables the robot to run fast, and the recovery policy safeguards the robot. The learned reach-avoid values govern the policy switch and guide the recovery policy. A ray-prediction network provides exteroception representation for the agile policy and the RA value network. Some key takeaways are:
+
+1.
+
+Advanced agility: Decoupled locomotion and navigation constrains the agility of collision-free locomotion in existing works. In contrast, we train an end-to-end agile policy with the local navigation formulation to fully unleash the agility while avoiding obstacles.
+
+2.
+
+Safeguarded agility: The agile policy does not guarantee safety, while using the Lagrangian-based RL or adjusting reward weights only trades off agility and safety. In this paper, we use external shielding modules to help break the trade-off boundary.
+
+3.
+
+Model-free safety: Model-based methods explicitly enforce safety through constraints but struggle with complex dynamics and high-dimensional states. In this paper, we learn RA values in a model-free way and condition them on the policy to simplify learning and enable offline learning from policy rollouts.
+
+4.
+
+Guided recovery: Designing a recovery policy capable of protecting the robot from potential collisions across various obstacle distributions and states is non-trivial. In this paper, we guide the recovery policy with RA values and their gradients to ensure safety.
+
+5.
+
+Perception to motion: Visual inputs are high-dimensional and noisy, while efficient learning of robust controllers is desired. To this end, we use a low-dimensional exteroception representation to facilitate policy learning and generalization, and train a ray-prediction network to map raw depth images to the representation.
+
+[H2] Acknowledgments
+
+We appreciate Wennie Tabib for supporting hardware experiments, and thank Yuxiang Yang, Yiyu Chen, Yikai Wang and Xialin He for their advice on hardware debugging, and Arthur Allshire for help on software debugging. Special thanks to Andrea Bajcsy and Ziqiao Ma for their assistance in graphics design. This work was in part supported by NSF under grant No. 2144489.
+
+[H2] References
+
+Acero et al. [2022]
+
+Fernando Acero, Kai Yuan, and Zhibin Li.
+
+Learning perceptual locomotion on uneven terrains using sparse visual observations.
+
+IEEE Robotics and Automation Letters , 7(4):8611–8618, 2022.
+
+Bansal and Tomlin [2021]
+
+Somil Bansal and Claire J Tomlin.
+
+Deepreach: A deep learning approach to high-dimensional reachability.
+
+In 2021 IEEE International Conference on Robotics and Automation (ICRA) , pages 1817–1824. IEEE, 2021.
+
+Bansal et al. [2017]
+
+Somil Bansal, Mo Chen, Sylvia Herbert, and Claire J Tomlin.
+
+Hamilton-jacobi reachability: A brief overview and recent advances.
+
+In 2017 IEEE 56th Annual Conference on Decision and Control (CDC) , pages 2242–2253. IEEE, 2017.
+
+Bhatnagar and Lakshmanan [2012]
+
+Shalabh Bhatnagar and K Lakshmanan.
+
+An online actor–critic algorithm with function approximation for constrained markov decision processes.
+
+Journal of Optimization Theory and Applications , 153:688–708, 2012.
+
+Bledt et al. [2018]
+
+Gerardo Bledt, Matthew J Powell, Benjamin Katz, Jared Di Carlo, Patrick M Wensing, and Sangbae Kim.
+
+Mit cheetah 3: Design and control of a robust, dynamic quadruped robot.
+
+In 2018 IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS) , pages 2245–2252. IEEE, 2018.
+
+Bloesch et al. [2013]
+
+Michael Bloesch, Christian Gehring, Péter Fankhauser, Marco Hutter, Mark A Hoepflinger, and Roland Siegwart.
+
+State estimation for legged robots on unstable and slippery terrain.
+
+In 2013 IEEE/RSJ International Conference on Intelligent Robots and Systems , pages 6058–6064. IEEE, 2013.
+
+Buchanan et al. [2021]
+
+Russell Buchanan, Lorenz Wellhausen, Marko Bjelonic, Tirthankar Bandyopadhyay, Navinda Kottege, and Marco Hutter.
+
+Perceptive whole-body planning for multilegged robots in confined spaces.
+
+Journal of Field Robotics , 38(1):68–84, 2021.
+
+Campanaro et al. [2022]
+
+Luigi Campanaro, Siddhant Gangapurwala, Wolfgang Merkt, and Ioannis Havoutis.
+
+Learning and deploying robust locomotion policies with minimal dynamics randomization.
+
+arXiv preprint arXiv:2209.12878 , 2022.
+
+Chen et al. [2016]
+
+Mo Chen, Sylvia Herbert, and Claire J Tomlin.
+
+Fast reachable set approximations via state decoupling disturbances.
+
+In 2016 IEEE 55th Conference on Decision and Control (CDC) , pages 191–196. IEEE, 2016.
+
+Cheng et al. [2019]
+
+Richard Cheng, Gábor Orosz, Richard M Murray, and Joel W Burdick.
+
+End-to-end safe reinforcement learning through barrier functions for safety-critical continuous control tasks.
+
+In Proceedings of the AAAI conference on artificial intelligence , volume 33, pages 3387–3395, 2019.
+
+Cheng et al. [2023]
+
+Xuxin Cheng, Kexin Shi, Ananye Agarwal, and Deepak Pathak.
+
+Extreme parkour with legged robots.
+
+arXiv preprint arXiv:2309.14341 , 2023.
+
+Chiu et al. [2022]
+
+Jia-Ruei Chiu, Jean-Pierre Sleiman, Mayank Mittal, Farbod Farshidian, and Marco Hutter.
+
+A collision-free mpc for whole-body dynamic locomotion and manipulation.
+
+In 2022 International Conference on Robotics and Automation (ICRA) , pages 4686–4693. IEEE, 2022.
+
+Dalal et al. [2018]
+
+Gal Dalal, Krishnamurthy Dvijotham, Matej Vecerik, Todd Hester, Cosmin Paduraru, and Yuval Tassa.
+
+Safe exploration in continuous action spaces.
+
+arXiv preprint arXiv:1801.08757 , 2018.
+
+Di Carlo et al. [2018]
+
+Jared Di Carlo, Patrick M Wensing, Benjamin Katz, Gerardo Bledt, and Sangbae Kim.
+
+Dynamic locomotion in the mit cheetah 3 through convex model-predictive control.
+
+In 2018 IEEE/RSJ international conference on intelligent robots and systems (IROS) , pages 1–9. IEEE, 2018.
+
+Ding et al. [2019]
+
+Yanran Ding, Abhishek Pandala, and Hae-Won Park.
+
+Real-time model predictive control for versatile dynamic motions in quadrupedal robots.
+
+In 2019 International Conference on Robotics and Automation (ICRA) , pages 8484–8490. IEEE, 2019.
+
+Duan et al. [2023]
+
+Helei Duan, Bikram Pandit, Mohitvishnu S Gadde, Bart Jaap van Marum, Jeremy Dao, Chanho Kim, and Alan Fern.
+
+Learning vision-based bipedal locomotion for challenging terrain.
+
+arXiv preprint arXiv:2309.14594 , 2023.
+
+Dudzik et al. [2020]
+
+Thomas Dudzik, Matthew Chignoli, Gerardo Bledt, Bryan Lim, Adam Miller, Donghyun Kim, and Sangbae Kim.
+
+Robust autonomous navigation of a small-scale quadruped robot in real-world environments.
+
+In 2020 IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS) , pages 3664–3671. IEEE, 2020.
+
+Fahmi et al. [2021]
+
+Shamel Fahmi, Geoff Fink, and Claudio Semini.
+
+On state estimation for legged locomotion over soft terrain.
+
+IEEE Sensors Letters , 5(1):1–4, 2021.
+
+Falanga et al. [2020]
+
+Davide Falanga, Kevin Kleber, and Davide Scaramuzza.
+
+Dynamic obstacle avoidance for quadrotors with event cameras.
+
+Science Robotics , 5(40):eaaz9712, 2020.
+
+Fisac et al. [2015]
+
+Jaime F Fisac, Mo Chen, Claire J Tomlin, and S Shankar Sastry.
+
+Reach-avoid problems with time-varying dynamics, targets and constraints.
+
+In Proceedings of the 18th international conference on hybrid systems: computation and control , pages 11–20, 2015.
+
+Fisac et al. [2019]
+
+Jaime F Fisac, Neil F Lugovoy, Vicenç Rubies-Royo, Shromona Ghosh, and Claire J Tomlin.
+
+Bridging hamilton-jacobi safety analysis and reinforcement learning.
+
+In 2019 International Conference on Robotics and Automation (ICRA) , pages 8550–8556. IEEE, 2019.
+
+Fukushima [1969]
+
+Kunihiko Fukushima.
+
+Visual feature extraction by a multilayered network of analog threshold elements.
+
+IEEE Transactions on Systems Science and Cybernetics , 5(4):322–333, 1969.
+
+Gaertner et al. [2021]
+
+Magnus Gaertner, Marko Bjelonic, Farbod Farshidian, and Marco Hutter.
+
+Collision-free mpc for legged robots in static and dynamic scenes.
+
+In 2021 IEEE International Conference on Robotics and Automation (ICRA) , pages 8266–8272. IEEE, 2021.
+
+Gangapurwala et al. [2022]
+
+Siddhant Gangapurwala, Mathieu Geisert, Romeo Orsolino, Maurice Fallon, and Ioannis Havoutis.
+
+Rloc: Terrain-aware legged locomotion using reinforcement learning and optimal control.
+
+IEEE Transactions on Robotics , 38(5):2908–2927, 2022.
+
+Grandia et al. [2019]
+
+Ruben Grandia, Farbod Farshidian, Alexey Dosovitskiy, René Ranftl, and Marco Hutter.
+
+Frequency-aware model predictive control.
+
+IEEE Robotics and Automation Letters , 4(2):1517–1524, 2019.
+
+Grandia et al. [2023]
+
+Ruben Grandia, Fabian Jenelten, Shaohui Yang, Farbod Farshidian, and Marco Hutter.
+
+Perceptive locomotion through nonlinear model-predictive control.
+
+IEEE Transactions on Robotics , 2023.
+
+He et al. [2016]
+
+Kaiming He, Xiangyu Zhang, Shaoqing Ren, and Jian Sun.
+
+Deep residual learning for image recognition.
+
+In Proceedings of the IEEE conference on computer vision and pattern recognition , pages 770–778, 2016.
+
+Hoeller et al. [2021]
+
+David Hoeller, Lorenz Wellhausen, Farbod Farshidian, and Marco Hutter.
+
+Learning a state representation and navigation in cluttered and dynamic environments.
+
+IEEE Robotics and Automation Letters , 6(3):5081–5088, 2021.
+
+Hoeller et al. [2023]
+
+David Hoeller, Nikita Rudin, Dhionis Sako, and Marco Hutter.
+
+Anymal parkour: Learning agile navigation for quadrupedal robots.
+
+arXiv preprint arXiv:2306.14874 , 2023.
+
+Hsu et al. [2021]
+
+Kai-Chieh Hsu, Vicenç Rúbies Royo, Claire J. Tomlin, and Jaime F. Fisac.
+
+Safety and liveness guarantees through reach-avoid reinforcement learning.
+
+In Robotics: Science and Systems XVII , 2021.
+
+Hsu et al. [2023]
+
+Kai-Chieh Hsu, Allen Z Ren, Duy P Nguyen, Anirudha Majumdar, and Jaime F Fisac.
+
+Sim-to-lab-to-real: Safe reinforcement learning with shielding and generalization guarantees.
+
+Artificial Intelligence , 314:103811, 2023.
+
+Hwangbo et al. [2019]
+
+Jemin Hwangbo, Joonho Lee, Alexey Dosovitskiy, Dario Bellicoso, Vassilios Tsounis, Vladlen Koltun, and Marco Hutter.
+
+Learning agile and dynamic motor skills for legged robots.
+
+Science Robotics , 4(26):eaau5872, 2019.
+
+[33]
+
+Intel.
+
+Embree Ray Tracing Library.
+
+https://www.embree.org/ .
+
+Jenelten et al. [2019]
+
+Fabian Jenelten, Jemin Hwangbo, Fabian Tresoldi, C Dario Bellicoso, and Marco Hutter.
+
+Dynamic locomotion on slippery ground.
+
+IEEE Robotics and Automation Letters , 4(4):4170–4176, 2019.
+
+Jenelten et al. [2022]
+
+Fabian Jenelten, Ruben Grandia, Farbod Farshidian, and Marco Hutter.
+
+Tamols: Terrain-aware motion optimization for legged systems.
+
+IEEE Transactions on Robotics , 38(6):3395–3413, 2022.
+
+Jenelten et al. [2024]
+
+Fabian Jenelten, Junzhe He, Farbod Farshidian, and Marco Hutter.
+
+Dtc: Deep tracking control.
+
+Science Robotics , 9(86):eadh5401, 2024.
+
+Kareer et al. [2023]
+
+Simar Kareer, Naoki Yokoyama, Dhruv Batra, Sehoon Ha, and Joanne Truong.
+
+ViNL: Visual Navigation and Locomotion Over Obstacles.
+
+In International Conference on Robotics and Automation (ICRA) , 2023.
+
+Kim et al. [2020]
+
+Donghyun Kim, Daniel Carballo, Jared Di Carlo, Benjamin Katz, Gerardo Bledt, Bryan Lim, and Sangbae Kim.
+
+Vision aided dynamic exploration of unstructured terrain with a small-scale quadruped robot.
+
+In 2020 IEEE International Conference on Robotics and Automation (ICRA) , pages 2464–2470. IEEE, 2020.
+
+Kumar et al. [2021]
+
+Ashish Kumar, Zipeng Fu, Deepak Pathak, and Jitendra Malik.
+
+Rma: Rapid motor adaptation for legged robots.
+
+In Robotics: Science and Systems , 2021.
+
+Large et al. [2004]
+
+Frédéric Large, Dizan Vasquez, Thierry Fraichard, and Christian Laugier.
+
+Avoiding cars and pedestrians using velocity obstacles and motion prediction.
+
+In IEEE Intelligent Vehicles Symposium, 2004 , pages 375–379, 2004.
+
+Lee et al. [2020]
+
+Joonho Lee, Jemin Hwangbo, Lorenz Wellhausen, Vladlen Koltun, and Marco Hutter.
+
+Learning quadrupedal locomotion over challenging terrain.
+
+Science robotics , 5(47):eabc5986, 2020.
+
+Li et al. [2023]
+
+Zhongyu Li, Xue Bin Peng, Pieter Abbeel, Sergey Levine, Glen Berseth, and Koushil Sreenath.
+
+Robust and versatile bipedal jumping control through reinforcement learning.
+
+In Robotics: Science and Systems , 2023.
+
+Liang et al. [2018]
+
+Qingkai Liang, Fanyu Que, and Eytan Modiano.
+
+Accelerated primal-dual policy optimization for safe reinforcement learning.
+
+arXiv preprint arXiv:1802.06480 , 2018.
+
+Liao et al. [2023]
+
+Qiayuan Liao, Zhongyu Li, Akshay Thirugnanam, Jun Zeng, and Koushil Sreenath.
+
+Walking in narrow spaces: Safety-critical locomotion control for quadrupedal robots with duality-based optimization.
+
+In 2023 IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS) , pages 2723–2730. IEEE, 2023.
+
+Liu et al. [2022]
+
+Minghuan Liu, Menghui Zhu, and Weinan Zhang.
+
+Goal-conditioned reinforcement learning: Problems and solutions.
+
+In Proceedings of the Thirty-First International Joint Conference on Artificial Intelligence , 2022.
+
+Ma et al. [2023]
+
+Yuntao Ma, Farbod Farshidian, and Marco Hutter.
+
+Learning arm-assisted fall damage reduction and recovery for legged mobile manipulators.
+
+In 2023 IEEE International Conference on Robotics and Automation (ICRA) , pages 12149–12155. IEEE, 2023.
+
+Makoviychuk et al. [2021]
+
+Viktor Makoviychuk, Lukasz Wawrzyniak, Yunrong Guo, Michelle Lu, Kier Storey, Miles Macklin, David Hoeller, Nikita Rudin, Arthur Allshire, Ankur Handa, et al.
+
+Isaac gym: High performance gpu based physics simulation for robot learning.
+
+In Thirty-fifth Conference on Neural Information Processing Systems Datasets and Benchmarks Track (Round 2) , 2021.
+
+Margolis et al. [2022]
+
+Gabriel B Margolis, Ge Yang, Kartik Paigwar, Tao Chen, and Pulkit Agrawal.
+
+Rapid locomotion via reinforcement learning.
+
+arXiv preprint arXiv:2205.02824 , 2022.
+
+Mattamala et al. [2022]
+
+Matias Mattamala, Nived Chebrolu, and Maurice Fallon.
+
+An efficient locally reactive controller for safe navigation in visual teach and repeat missions.
+
+IEEE Robotics and Automation Letters , 7(2):2353–2360, 2022.
+
+Miki et al. [2022]
+
+Takahiro Miki, Joonho Lee, Jemin Hwangbo, Lorenz Wellhausen, Vladlen Koltun, and Marco Hutter.
+
+Learning robust perceptive locomotion for quadrupedal robots in the wild.
+
+Science Robotics , 7(62):eabk2822, 2022.
+
+Nakka et al. [2020]
+
+Yashwanth Kumar Nakka, Anqi Liu, Guanya Shi, Anima Anandkumar, Yisong Yue, and Soon-Jo Chung.
+
+Chance-constrained trajectory optimization for safe exploration and learning of nonlinear systems.
+
+IEEE Robotics and Automation Letters , 6(2):389–396, 2020.
+
+[52]
+
+NVIDIA Corporation.
+
+NVIDIA Warp repository.
+
+https://github.com/NVIDIA/warp .
+
+Ray et al. [2019]
+
+Alex Ray, Joshua Achiam, and Dario Amodei.
+
+Benchmarking safe exploration in deep reinforcement learning.
+
+https://openai.com/research/benchmarking-safe-exploration-in-deep-reinforcement-learning , 2019.
+
+Rudin et al. [2022a]
+
+Nikita Rudin, David Hoeller, Marko Bjelonic, and Marco Hutter.
+
+Advanced skills by learning locomotion and local navigation end-to-end.
+
+In 2022 IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS) , pages 2497–2503. IEEE, 2022a.
+
+Rudin et al. [2022b]
+
+Nikita Rudin, David Hoeller, Philipp Reist, and Marco Hutter.
+
+Learning to walk in minutes using massively parallel deep reinforcement learning.
+
+In Conference on Robot Learning , pages 91–100. PMLR, 2022b.
+
+Schulman et al. [2017]
+
+John Schulman, Filip Wolski, Prafulla Dhariwal, Alec Radford, and Oleg Klimov.
+
+Proximal policy optimization algorithms.
+
+arXiv preprint arXiv:1707.06347 , 2017.
+
+Seo et al. [2023]
+
+Mingyo Seo, Ryan Gupta, Yifeng Zhu, Alexy Skoutnev, Luis Sentis, and Yuke Zhu.
+
+Learning to walk by steering: Perceptive quadrupedal locomotion in dynamic environments.
+
+In IEEE International Conference on Robotics and Automation (ICRA) , 2023.
+
+Shin et al. [2023]
+
+Young-Ha Shin, Tae-Gyu Song, Gwanghyeon Ji, and Hae-Won Park.
+
+Actuator-constrained reinforcement learning for high-speed quadrupedal locomotion.
+
+arXiv preprint arXiv:2312.17507 , 2023.
+
+Si et al. [2019]
+
+Wenwen Si, Tianhao Wei, and Changliu Liu.
+
+Agen: Adaptable generative prediction networks for autonomous driving.
+
+In 2019 IEEE Intelligent Vehicles Symposium (IV) , pages 281–286. IEEE, 2019.
+
+So et al. [2024]
+
+Oswin So, Zachary Serlin, Makai Mann, Jake Gonzales, Kwesi Rutledge, Nicholas Roy, and Chuchu Fan.
+
+How to train your neural control barrier function: Learning safety filters for complex input-constrained systems.
+
+In 2024 IEEE International Conference on Robotics and Automation (ICRA) (Under Review) , 2024.
+
+Song et al. [2023]
+
+Yunlong Song, Angel Romero, Matthias Müller, Vladlen Koltun, and Davide Scaramuzza.
+
+Reaching the limit in autonomous racing: Optimal control versus reinforcement learning.
+
+Science Robotics , 8(82):eadg1462, 2023.
+
+Stereolabs Inc. [2024]
+
+Stereolabs Inc.
+
+Fill mode - depth settings.
+
+https://www.stereolabs.com/docs/depth-sensing/depth-settings#fill-mode , 2024.
+
+Sun et al. [2020]
+
+ShangJie Sun, ShuHai Jiang, SongHe Cui, Yue Kang, YuTang Chen, et al.
+
+Path planning of forest fire-fighting robots based on deep learning.
+
+Forest Engineering , 36(4):51–57, 2020.
+
+Teng et al. [2021]
+
+Sangli Teng, Yukai Gong, Jessy W. Grizzle, and Maani Ghaffari.
+
+Toward safety-aware informative motion planning for legged robots.
+
+CoRR , abs/2103.14252, 2021.
+
+Tessler et al. [2018]
+
+Chen Tessler, Daniel J Mankowitz, and Shie Mannor.
+
+Reward constrained policy optimization.
+
+arXiv preprint arXiv:1805.11074 , 2018.
+
+Thananjeyan et al. [2021]
+
+Brijen Thananjeyan, Ashwin Balakrishna, Suraj Nair, Michael Luo, Krishnan Srinivasan, Minho Hwang, Joseph E Gonzalez, Julian Ibarz, Chelsea Finn, and Ken Goldberg.
+
+Recovery rl: Safe reinforcement learning with learned recovery zones.
+
+IEEE Robotics and Automation Letters , 6(3):4915–4922, 2021.
+
+Tobin et al. [2017]
+
+Josh Tobin, Rachel Fong, Alex Ray, Jonas Schneider, Wojciech Zaremba, and Pieter Abbeel.
+
+Domain randomization for transferring deep neural networks from simulation to the real world.
+
+In 2017 IEEE/RSJ international conference on intelligent robots and systems (IROS) , pages 23–30. IEEE, 2017.
+
+Tranzatto et al. [2022]
+
+Marco Tranzatto, Takahiro Miki, Mihir Dharmadhikari, Lukas Bernreiter, Mihir Kulkarni, Frank Mascarich, Olov Andersson, Shehryar Khattak, Marco Hutter, Roland Siegwart, et al.
+
+Cerberus in the darpa subterranean challenge.
+
+Science Robotics , 7(66):eabp9742, 2022.
+
+Truong et al. [2023a]
+
+Joanne Truong, Max Rudolph, Naoki Harrison Yokoyama, Sonia Chernova, Dhruv Batra, and Akshara Rai.
+
+Rethinking sim2real: Lower fidelity simulation leads to higher sim2real transfer in navigation.
+
+In Conference on Robot Learning , pages 859–870. PMLR, 2023a.
+
+Truong et al. [2023b]
+
+Joanne Truong, April Zitkovich, Sonia Chernova, Dhruv Batra, Tingnan Zhang, Jie Tan, and Wenhao Yu.
+
+Indoorsim-to-outdoorreal: Learning to navigate outdoors without any outdoor experience.
+
+In arXiv preprint arXiv:2305.01098 , 2023b.
+
+USA Today [2024]
+
+USA Today.
+
+Robots taking on tasks from mundane to dangerous: Police robot dog shot by suspect.
+
+https://www.usatoday.com/story/tech/2024/03/28/what-to-know-about-spot-the-robotic-dog/73118781007/ , 2024.
+
+Wang et al. [2023]
+
+Yikai Wang, Mengdi Xu, Guanya Shi, and Ding Zhao.
+
+Guardians as you fall: Active mode transition for safe falling.
+
+arXiv preprint arXiv:2310.04828 , 2023.
+
+Wellhausen and Hutter [2023-03]
+
+Lorenz Wellhausen and Marco Hutter.
+
+Artplanner: Robust legged robot navigation in the field.
+
+Field Robotics , 3(1):413 – 434, 2023-03.
+
+ISSN 2771-3989.
+
+doi: 10.3929/ethz-b-000614683 .
+
+Wijmans et al. [2023]
+
+Erik Wijmans, Manolis Savva, Irfan Essa, Stefan Lee, Ari S. Morcos, and Dhruv Batra.
+
+Emergence of maps in the memories of blind navigation agents.
+
+In International Conference on Learning Representations , 2023.
+
+URL https://openreview.net/forum?id=lTt4KjHSsyl .
+
+Xiao et al. [2023]
+
+Wenli Xiao, Tairan He, John Dolan, and Guanya Shi.
+
+Safe deep policy adaptation.
+
+arXiv preprint arXiv:2310.08602 , 2023.
+
+Yang et al. [2020]
+
+Chuanyu Yang, Kai Yuan, Qiuguo Zhu, Wanming Yu, and Zhibin Li.
+
+Multi-expert learning of adaptive legged locomotion.
+
+Science Robotics , 5(49):eabb2174, 2020.
+
+Yang et al. [2022a]
+
+Ruihan Yang, Minghao Zhang, Nicklas Hansen, Huazhe Xu, and Xiaolong Wang.
+
+Learning vision-guided quadrupedal locomotion end-to-end with cross-modal transformers.
+
+In International Conference on Learning Representations , 2022a.
+
+URL https://openreview.net/forum?id=nhnJ3oo6AB .
+
+Yang et al. [2022b]
+
+Tsung-Yen Yang, Tingnan Zhang, Linda Luu, Sehoon Ha, Jie Tan, and Wenhao Yu.
+
+Safe reinforcement learning for legged locomotion.
+
+In 2022 IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS) , pages 2454–2461. IEEE, 2022b.
+
+Yang et al. [2023]
+
+Yuxiang Yang, Guanya Shi, Xiangyun Meng, Wenhao Yu, Tingnan Zhang, Jie Tan, and Byron Boots.
+
+Cajun: Continuous adaptive jumping using a learned centroidal controller.
+
+arXiv preprint arXiv:2306.09557 , 2023.
+
+Yokoyama et al. [2023]
+
+Naoki Yokoyama, Alex Clegg, Joanne Truong, Eric Undersander, Tsung-Yen Yang, Sergio Arnaud, Sehoon Ha, Dhruv Batra, and Akshara Rai.
+
+Asc: Adaptive skill coordination for robotic mobile manipulation.
+
+IEEE Robotics and Automation Letters , 9(1):779–786, 2023.
+
+Zhang et al. [2022]
+
+Chong Zhang, Wanming Yu, and Zhibin Li.
+
+Accessibility-based clustering for efficient learning of locomotion skills.
+
+In 2022 International Conference on Robotics and Automation (ICRA) , pages 1600–1606. IEEE, 2022.
+
+Zhang et al. [2023]
+
+Chong Zhang, Nikita Rudin, David Hoeller, and Marco Hutter.
+
+Learning agile locomotion on risky terrains.
+
+arXiv preprint arXiv:2311.10484 , 2023.
+
+Zhang et al. [2024]
+
+Chong Zhang, Jin Jin, Jonas Frey, Nikita Rudin, Matias Eduardo Mattamala Aravena, Cesar Cadena, and Marco Hutter.
+
+Resilient legged local navigation: Learning to traverse with compromised perception end-to-end.
+
+In 41st IEEE Conference on Robotics and Automation (ICRA 2024) , 2024.
+
+Zhao et al. [2021]
+
+Weiye Zhao, Tairan He, and Changliu Liu.
+
+Model-free safe control for zero-violation reinforcement learning.
+
+In 5th Annual Conference on Robot Learning , 2021.
+
+Zhao et al. [2023]
+
+Weiye Zhao, Tairan He, Rui Chen, Tianhao Wei, and Changliu Liu.
+
+State-wise safe reinforcement learning: A survey.
+
+In Edith Elkind, editor, Proceedings of the Thirty-Second International Joint Conference on Artificial Intelligence, IJCAI-23 , pages 6814–6822. International Joint Conferences on Artificial Intelligence Organization, 8 2023.
+
+URL https://doi.org/10.24963/ijcai.2023/763 .
+
+Zhuang et al. [2023]
+
+Ziwen Zhuang, Zipeng Fu, Jianren Wang, Christopher Atkeson, Soeren Schwertfeger, Chelsea Finn, and Hang Zhao.
+
+Robot parkour learning.
+
+arXiv preprint arXiv:2309.05665 , 2023.
+
+[H2] Appendix
+
+[H3]
+X-A Training Costs
+
+On an NVIDIA RTX 4090, each iteration of the agile policy learning takes 1.5 sec. The π Agile superscript 𝜋 Agile $\pi^{\text{Agile}}$ italic_π start_POSTSUPERSCRIPT Agile end_POSTSUPERSCRIPT policy needs ∼ 800 similar-to absent 800 $\sim 800$ ∼ 800 iterations ( ∼ 20 similar-to absent 20 $\sim 20$ ∼ 20  min) to converge, and the LAG policy needs ∼ 2500 similar-to absent 2500 $\sim 2500$ ∼ 2500 iterations ( ∼ 1 similar-to absent 1 $\sim 1$ ∼ 1  h) to converge. Yet, to fully unleash their performance and make a fair comparison, all of the policies are tested with the checkpoints of 10000 10000 $10000$ 10000 iterations ( ∼ 4 similar-to absent 4 $\sim 4$ ∼ 4  h).
+The recovery policy is far more efficient and converges within 500 500 $500$ 500 iterations, becoming near-optimal within 10 min. The GPU memory usage during training is below 5GB.
+
+We train the RA value network in parallel with the agile policy rollout to save time, and the procedure takes ∼ 40 similar-to absent 40 $\sim 40$ ∼ 40  min.
+
+The ray-prediction network can use collected data from different trained policies as the prediction in ideal cases is not conditioned on the policy. The network training time can vary for different settings. As a reference, we collected 250k labelled images for training.
+
+[H3]
+X-B Obtaining Ray Distances in Simulation
+
+Ideally, we should use ray tracing tools such as Embree  [ 33 ] and Warp  [ 52 ] to obtain accurate ray distances. However, these tools are time-consuming and GPU-intensive for our separated parallel environments with multiple objects. To enable efficient training, we implement an analytical ray tracing calculation, which, while efficient, is limited to simple geometries such as cylinders. Therefore, we are unable to use diverse objects during training, and have to choose the objects with meshes that can be approximated during ray-prediction data collection.
+
+Despite this limitation, our design of the low-dimensional exteroception representation, together with domain randomization and data augmentation, enables the system to generalize to a variety of real-world objects, as demonstrated in the Figure  LABEL:fig:firstpage .
+
+[H3]
+X-C RL Hyperparameters
+
+TABLE X: RL Hyperparameters
+
+Hyperparameter
+Value
+
+Agile Policy
+
+#. steps per iteration
+48
+
+Entropy coefficient
+0.003
+
+Actor NN
+MLP with hidden units [512, 256, 128]
+
+Critic NN
+MLP with hidden units [512, 256, 128]
+
+Others
+Same as [ 55 ]
+
+Agile Policy - LAG
+
+Cost-critic NN
+MLP with hidden units [512, 256, 128]
+
+Cost-critic loss coefficient
+1.0
+
+Cost gamma
+0.99
+
+Cost lambda
+0.97
+
+Cost limit
+0.0
+
+Multiplier learning rate
+0.001
+
+Recovery Policy
+
+#. steps per iteration
+24
+
+Entropy coefficient
+0.003
+
+Actor NN
+MLP with hidden units [512, 256, 128]
+
+Critic NN
+MLP with hidden units [512, 256, 128]
+
+Others
+Same as [ 55 ]
+
+[H3]
+X-D Explanations for Regularization Terms
+
+We explain why we add so many regularization terms in Table  XI , which follows [ 55 , 54 , 48 , 82 , 29 ] and has some adaptations based on our tuning experiences.
+
+TABLE XI: Explaining Regularization Rewards
+
+Term
+
+Reason
+
+v z 2 superscript subscript 𝑣 𝑧 2 $v_{z}^{2}$ italic_v start_POSTSUBSCRIPT italic_z end_POSTSUBSCRIPT start_POSTSUPERSCRIPT 2 end_POSTSUPERSCRIPT
+
+To reduce vertical oscillation
+
+ω x 2 + ω y 2
+superscript subscript 𝜔 𝑥 2 superscript subscript 𝜔 𝑦 2 $\omega_{x}^{2}+\omega_{y}^{2}$ italic_ω start_POSTSUBSCRIPT italic_x end_POSTSUBSCRIPT start_POSTSUPERSCRIPT 2 end_POSTSUPERSCRIPT + italic_ω start_POSTSUBSCRIPT italic_y end_POSTSUBSCRIPT start_POSTSUPERSCRIPT 2 end_POSTSUPERSCRIPT
+
+To reduce rotational oscillation
+
+( g x 2 + g y 2 )
+superscript subscript 𝑔 𝑥 2 superscript subscript 𝑔 𝑦 2 $(g_{x}^{2}+g_{y}^{2})$ ( italic_g start_POSTSUBSCRIPT italic_x end_POSTSUBSCRIPT start_POSTSUPERSCRIPT 2 end_POSTSUPERSCRIPT + italic_g start_POSTSUBSCRIPT italic_y end_POSTSUBSCRIPT start_POSTSUPERSCRIPT 2 end_POSTSUPERSCRIPT )
+
+To reduce tilting
+
+∥ τ ∥ 2 2 superscript subscript delimited-∥∥ 𝜏 2 2 $\lVert\tau\rVert_{2}^{2}$ ∥ italic_τ ∥ start_POSTSUBSCRIPT 2 end_POSTSUBSCRIPT start_POSTSUPERSCRIPT 2 end_POSTSUPERSCRIPT
+
+To reduce mechanical stress and power consumption of motions
+
+∑ i = 1 12 ReLU ⁢ ( | τ i | − 0.85 ⋅ τ i , lim ) superscript subscript 𝑖 1 12 ReLU subscript 𝜏 𝑖 ⋅ 0.85 subscript 𝜏
+𝑖
+$\sum\nolimits_{i=1}^{12}{\rm{ReLU}}\left(\left|\tau_{i}\right|-0.85\cdot\tau_{%
+i,\lim}\right)$ ∑ start_POSTSUBSCRIPT italic_i = 1 end_POSTSUBSCRIPT start_POSTSUPERSCRIPT 12 end_POSTSUPERSCRIPT roman_ReLU ( | italic_τ start_POSTSUBSCRIPT italic_i end_POSTSUBSCRIPT | - 0.85 ⋅ italic_τ start_POSTSUBSCRIPT italic_i , roman_lim end_POSTSUBSCRIPT )
+
+To avoid large torques that can lead to sim-to-real gaps
+
+∥ q ˙ ∥ 2 2 superscript subscript delimited-∥∥ ˙ 𝑞 2 2 $\lVert\dot{q}\rVert_{2}^{2}$ ∥ over˙ start_ARG italic_q end_ARG ∥ start_POSTSUBSCRIPT 2 end_POSTSUBSCRIPT start_POSTSUPERSCRIPT 2 end_POSTSUPERSCRIPT
+
+To reduce aggressive motions that may damage the hardware
+
+∑ i = 1 12 ReLU ⁢ ( | q ˙ i | − 0.9 ⋅ q ˙ i , lim ) superscript subscript 𝑖 1 12 ReLU subscript ˙ 𝑞 𝑖 ⋅ 0.9 subscript ˙ 𝑞
+𝑖
+$\sum\nolimits_{i=1}^{12}{\rm{ReLU}}\left(\left|\dot{q}_{i}\right|-0.9\cdot\dot%
+{q}_{i,\lim}\right)$ ∑ start_POSTSUBSCRIPT italic_i = 1 end_POSTSUBSCRIPT start_POSTSUPERSCRIPT 12 end_POSTSUPERSCRIPT roman_ReLU ( | over˙ start_ARG italic_q end_ARG start_POSTSUBSCRIPT italic_i end_POSTSUBSCRIPT | - 0.9 ⋅ over˙ start_ARG italic_q end_ARG start_POSTSUBSCRIPT italic_i , roman_lim end_POSTSUBSCRIPT )
+
+To avoid large joint velocities that can lead to inaccurate simulation
+
+∑ i = 1 12 ReLU ⁢ ( | q i | − 0.95 ⋅ q i , lim ) superscript subscript 𝑖 1 12 ReLU subscript 𝑞 𝑖 ⋅ 0.95 subscript 𝑞
+𝑖
+$\sum\nolimits_{i=1}^{12}{\rm{ReLU}}\left(\left|{q}_{i}\right|-0.95\cdot{q}_{i,%
+\lim}\right)$ ∑ start_POSTSUBSCRIPT italic_i = 1 end_POSTSUBSCRIPT start_POSTSUPERSCRIPT 12 end_POSTSUPERSCRIPT roman_ReLU ( | italic_q start_POSTSUBSCRIPT italic_i end_POSTSUBSCRIPT | - 0.95 ⋅ italic_q start_POSTSUBSCRIPT italic_i , roman_lim end_POSTSUBSCRIPT )
+
+To avoid joint positions near the limit that can lead to inaccurate simulation
+
+∥ q ¨ ∥ 2 2 superscript subscript delimited-∥∥ ¨ 𝑞 2 2 $\lVert\ddot{q}\rVert_{2}^{2}$ ∥ over¨ start_ARG italic_q end_ARG ∥ start_POSTSUBSCRIPT 2 end_POSTSUBSCRIPT start_POSTSUPERSCRIPT 2 end_POSTSUPERSCRIPT
+
+To reduce jerky motions
+
+∥ a ˙ ∥ 2 2 superscript subscript delimited-∥∥ ˙ 𝑎 2 2 $\lVert\dot{a}\rVert_{2}^{2}$ ∥ over˙ start_ARG italic_a end_ARG ∥ start_POSTSUBSCRIPT 2 end_POSTSUBSCRIPT start_POSTSUPERSCRIPT 2 end_POSTSUPERSCRIPT
+
+To encourage smooth actions
+
+𝟙 ⁢ ( fly ) 1 fly $\mathds{1}(\text{fly})$ blackboard_1 ( fly )
+
+To constrain #. uncontrollable DoFs and improve maneuverability
+
+Generated on Fri May 24 18:03:54 2024 by L a T e XML
+

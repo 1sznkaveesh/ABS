@@ -1,0 +1,779 @@
+Importing module 'gym_38' (/home/kaveesh/miniconda3/envs/abs/lib/python3.8/site-packages/isaacgym/_bindings/linux-x86_64/gym_38.so)
+Setting GYM_USD_PLUG_INFO_PATH to /home/kaveesh/miniconda3/envs/abs/lib/python3.8/site-packages/isaacgym/_bindings/linux-x86_64/usd/plugInfo.json
+PyTorch version 2.2.2+cu121
+Device count 1
+/home/kaveesh/miniconda3/envs/abs/lib/python3.8/site-packages/isaacgym/_bindings/src/gymtorch
+Using /home/kaveesh/.cache/torch_extensions/py38_cu121 as PyTorch extensions root...
+Emitting ninja build file /home/kaveesh/.cache/torch_extensions/py38_cu121/gymtorch/build.ninja...
+Building extension module gymtorch...
+Allowing ninja to set a default number of workers... (overridable by setting the environment variable MAX_JOBS=N)
+ninja: no work to do.
+Not connected to PVD
++++ Using GPU PhysX
+Physics Engine: PhysX
+Physics Device: cuda:0
+GPU Pipeline: enabled
+Setting seed: 1
+flat col: 0 : 4
+rough col: 4 : 8
+low_obst col: 8 : 12
+generating curriculum terrains flat    generating curriculum terrains rough    generating curriculum terrains low_obst    
+ generated all curriculum terrains!
+Actor MLP: Sequential(
+  (0): Linear(in_features=61, out_features=512, bias=True)
+  (1): ELU(alpha=1.0)
+  (2): Linear(in_features=512, out_features=256, bias=True)
+  (3): ELU(alpha=1.0)
+  (4): Linear(in_features=256, out_features=128, bias=True)
+  (5): ELU(alpha=1.0)
+  (6): Linear(in_features=128, out_features=12, bias=True)
+)
+Critic MLP: Sequential(
+  (0): Linear(in_features=61, out_features=512, bias=True)
+  (1): ELU(alpha=1.0)
+  (2): Linear(in_features=512, out_features=256, bias=True)
+  (3): ELU(alpha=1.0)
+  (4): Linear(in_features=256, out_features=128, bias=True)
+  (5): ELU(alpha=1.0)
+  (6): Linear(in_features=128, out_features=1, bias=True)
+)
+################################################################################
+                      [1m Learning iteration 0/4000 [0m                       
+
+                       Computation: 805 steps/s (collection: 67.596s, learning 8.676s)
+               Value function loss: 35.7143
+                    Surrogate loss: 0.0201
+             Mean action noise std: 1.00
+                       Mean reward: -37.04
+                         Mean cost: 8.54
+               Mean episode length: 44.50
+      Mean episode rew_action_rate: -0.0122
+       Mean episode rew_ang_vel_xy: -0.0615
+        Mean episode rew_collision: -0.6831
+          Mean episode rew_dof_acc: -0.0204
+   Mean episode rew_dof_pos_limits: -0.0000
+          Mean episode rew_dof_vel: -0.0108
+   Mean episode rew_dof_vel_limits: -0.0353
+   Mean episode rew_feet_collision: -0.0015
+              Mean episode rew_fly: -0.2469
+        Mean episode rew_lin_vel_z: -0.0328
+           Mean episode rew_nomove: -0.0008
+      Mean episode rew_orientation: -0.2933
+Mean episode rew_reach_heading_target: 0.0000
+Mean episode rew_reach_pos_target_soft: 0.0000
+Mean episode rew_reach_pos_target_tight: 0.0000
+  Mean episode rew_stand_still_pos: 0.0000
+      Mean episode rew_termination: -0.1852
+    Mean episode rew_torque_limits: -0.2243
+          Mean episode rew_torques: -0.0130
+         Mean episode rew_velo_dir: 0.0136
+        Mean episode terrain_level: 1.6771
+--------------------------------------------------------------------------------
+                   Total timesteps: 61440
+                    Iteration time: 76.27s
+                        Total time: 76.27s
+                               ETA: 305087.7s
+
+################################################################################
+                      [1m Learning iteration 1/4000 [0m                       
+
+                       Computation: 788 steps/s (collection: 69.284s, learning 8.619s)
+               Value function loss: 69.3536
+                    Surrogate loss: -0.0016
+             Mean action noise std: 1.00
+                       Mean reward: -57.65
+                         Mean cost: 14.62
+               Mean episode length: 83.50
+      Mean episode rew_action_rate: -0.0373
+       Mean episode rew_ang_vel_xy: -0.1707
+        Mean episode rew_collision: -2.8586
+          Mean episode rew_dof_acc: -0.0621
+   Mean episode rew_dof_pos_limits: -0.0001
+          Mean episode rew_dof_vel: -0.0307
+   Mean episode rew_dof_vel_limits: -0.1058
+   Mean episode rew_feet_collision: -0.0019
+              Mean episode rew_fly: -0.6477
+        Mean episode rew_lin_vel_z: -0.0685
+           Mean episode rew_nomove: -0.0075
+      Mean episode rew_orientation: -0.8889
+Mean episode rew_reach_heading_target: 0.0000
+Mean episode rew_reach_pos_target_soft: 0.0000
+Mean episode rew_reach_pos_target_tight: 0.0000
+  Mean episode rew_stand_still_pos: 0.0000
+      Mean episode rew_termination: -0.2222
+    Mean episode rew_torque_limits: -0.2727
+          Mean episode rew_torques: -0.0379
+         Mean episode rew_velo_dir: 0.0084
+        Mean episode terrain_level: 1.5009
+--------------------------------------------------------------------------------
+                   Total timesteps: 122880
+                    Iteration time: 77.90s
+                        Total time: 154.17s
+                               ETA: 308272.5s
+
+################################################################################
+                      [1m Learning iteration 2/4000 [0m                       
+
+                       Computation: 793 steps/s (collection: 68.783s, learning 8.620s)
+               Value function loss: 61.8065
+                    Surrogate loss: 0.0023
+             Mean action noise std: 1.00
+                       Mean reward: -54.52
+                         Mean cost: 13.12
+               Mean episode length: 102.22
+      Mean episode rew_action_rate: -0.0498
+       Mean episode rew_ang_vel_xy: -0.2048
+        Mean episode rew_collision: -3.2089
+          Mean episode rew_dof_acc: -0.0796
+   Mean episode rew_dof_pos_limits: -0.0001
+          Mean episode rew_dof_vel: -0.0391
+   Mean episode rew_dof_vel_limits: -0.1242
+   Mean episode rew_feet_collision: -0.0042
+              Mean episode rew_fly: -0.6151
+        Mean episode rew_lin_vel_z: -0.0720
+           Mean episode rew_nomove: -0.0111
+      Mean episode rew_orientation: -0.9624
+Mean episode rew_reach_heading_target: 0.0000
+Mean episode rew_reach_pos_target_soft: 0.0000
+Mean episode rew_reach_pos_target_tight: 0.0000
+  Mean episode rew_stand_still_pos: 0.0000
+      Mean episode rew_termination: -0.2222
+    Mean episode rew_torque_limits: -0.3508
+          Mean episode rew_torques: -0.0516
+         Mean episode rew_velo_dir: 0.0102
+        Mean episode terrain_level: 1.3032
+--------------------------------------------------------------------------------
+                   Total timesteps: 184320
+                    Iteration time: 77.40s
+                        Total time: 231.58s
+                               ETA: 308615.7s
+
+################################################################################
+                      [1m Learning iteration 3/4000 [0m                       
+
+                       Computation: 798 steps/s (collection: 68.303s, learning 8.619s)
+               Value function loss: 60.6418
+                    Surrogate loss: 0.0027
+             Mean action noise std: 1.00
+                       Mean reward: -53.12
+                         Mean cost: 13.16
+               Mean episode length: 107.01
+      Mean episode rew_action_rate: -0.0596
+       Mean episode rew_ang_vel_xy: -0.2319
+        Mean episode rew_collision: -3.3972
+          Mean episode rew_dof_acc: -0.0933
+   Mean episode rew_dof_pos_limits: -0.0001
+          Mean episode rew_dof_vel: -0.0455
+   Mean episode rew_dof_vel_limits: -0.1443
+   Mean episode rew_feet_collision: -0.0026
+              Mean episode rew_fly: -0.5975
+        Mean episode rew_lin_vel_z: -0.0763
+           Mean episode rew_nomove: -0.0093
+      Mean episode rew_orientation: -1.0080
+Mean episode rew_reach_heading_target: 0.0000
+Mean episode rew_reach_pos_target_soft: 0.0000
+Mean episode rew_reach_pos_target_tight: 0.0000
+  Mean episode rew_stand_still_pos: 0.0000
+      Mean episode rew_termination: -0.2222
+    Mean episode rew_torque_limits: -0.4160
+          Mean episode rew_torques: -0.0622
+         Mean episode rew_velo_dir: 0.0091
+        Mean episode terrain_level: 1.1287
+--------------------------------------------------------------------------------
+                   Total timesteps: 245760
+                    Iteration time: 76.92s
+                        Total time: 308.50s
+                               ETA: 308267.9s
+
+################################################################################
+                      [1m Learning iteration 4/4000 [0m                       
+
+                       Computation: 804 steps/s (collection: 67.746s, learning 8.606s)
+               Value function loss: 51.4200
+                    Surrogate loss: -0.0013
+             Mean action noise std: 1.00
+                       Mean reward: -52.24
+                         Mean cost: 12.38
+               Mean episode length: 111.70
+      Mean episode rew_action_rate: -0.0619
+       Mean episode rew_ang_vel_xy: -0.2405
+        Mean episode rew_collision: -3.3138
+          Mean episode rew_dof_acc: -0.0976
+   Mean episode rew_dof_pos_limits: -0.0001
+          Mean episode rew_dof_vel: -0.0477
+   Mean episode rew_dof_vel_limits: -0.1571
+   Mean episode rew_feet_collision: -0.0038
+              Mean episode rew_fly: -0.5750
+        Mean episode rew_lin_vel_z: -0.0783
+           Mean episode rew_nomove: -0.0089
+      Mean episode rew_orientation: -1.0205
+Mean episode rew_reach_heading_target: 0.0000
+Mean episode rew_reach_pos_target_soft: 0.0000
+Mean episode rew_reach_pos_target_tight: 0.0000
+  Mean episode rew_stand_still_pos: 0.0000
+      Mean episode rew_termination: -0.2222
+    Mean episode rew_torque_limits: -0.4173
+          Mean episode rew_torques: -0.0645
+         Mean episode rew_velo_dir: 0.0120
+        Mean episode terrain_level: 0.9705
+--------------------------------------------------------------------------------
+                   Total timesteps: 307200
+                    Iteration time: 76.35s
+                        Total time: 384.85s
+                               ETA: 307573.4s
+
+################################################################################
+                      [1m Learning iteration 5/4000 [0m                       
+
+                       Computation: 804 steps/s (collection: 67.745s, learning 8.633s)
+               Value function loss: 51.2211
+                    Surrogate loss: 0.0047
+             Mean action noise std: 1.00
+                       Mean reward: -57.73
+                         Mean cost: 13.77
+               Mean episode length: 138.34
+      Mean episode rew_action_rate: -0.0706
+       Mean episode rew_ang_vel_xy: -0.2644
+        Mean episode rew_collision: -3.2619
+          Mean episode rew_dof_acc: -0.1086
+   Mean episode rew_dof_pos_limits: -0.0001
+          Mean episode rew_dof_vel: -0.0530
+   Mean episode rew_dof_vel_limits: -0.1512
+   Mean episode rew_feet_collision: -0.0027
+              Mean episode rew_fly: -0.5514
+        Mean episode rew_lin_vel_z: -0.0822
+           Mean episode rew_nomove: -0.0074
+      Mean episode rew_orientation: -1.0445
+Mean episode rew_reach_heading_target: 0.0001
+Mean episode rew_reach_pos_target_soft: 0.0049
+Mean episode rew_reach_pos_target_tight: 0.0000
+  Mean episode rew_stand_still_pos: 0.0000
+      Mean episode rew_termination: -0.2222
+    Mean episode rew_torque_limits: -0.4816
+          Mean episode rew_torques: -0.0744
+         Mean episode rew_velo_dir: 0.0118
+        Mean episode terrain_level: 0.8360
+--------------------------------------------------------------------------------
+                   Total timesteps: 368640
+                    Iteration time: 76.38s
+                        Total time: 461.23s
+                               ETA: 307102.1s
+
+################################################################################
+                      [1m Learning iteration 6/4000 [0m                       
+
+                       Computation: 801 steps/s (collection: 68.060s, learning 8.618s)
+               Value function loss: 43.3599
+                    Surrogate loss: -0.0002
+             Mean action noise std: 1.00
+                       Mean reward: -58.73
+                         Mean cost: 13.77
+               Mean episode length: 136.52
+      Mean episode rew_action_rate: -0.0715
+       Mean episode rew_ang_vel_xy: -0.2693
+        Mean episode rew_collision: -3.2619
+          Mean episode rew_dof_acc: -0.1099
+   Mean episode rew_dof_pos_limits: -0.0001
+          Mean episode rew_dof_vel: -0.0536
+   Mean episode rew_dof_vel_limits: -0.1549
+   Mean episode rew_feet_collision: -0.0076
+              Mean episode rew_fly: -0.5387
+        Mean episode rew_lin_vel_z: -0.0830
+           Mean episode rew_nomove: -0.0104
+      Mean episode rew_orientation: -1.0393
+Mean episode rew_reach_heading_target: 0.0006
+Mean episode rew_reach_pos_target_soft: 0.0260
+Mean episode rew_reach_pos_target_tight: 0.0001
+  Mean episode rew_stand_still_pos: 0.0000
+      Mean episode rew_termination: -0.2222
+    Mean episode rew_torque_limits: -0.5068
+          Mean episode rew_torques: -0.0766
+         Mean episode rew_velo_dir: 0.0122
+        Mean episode terrain_level: 0.7156
+--------------------------------------------------------------------------------
+                   Total timesteps: 430080
+                    Iteration time: 76.68s
+                        Total time: 537.91s
+                               ETA: 306914.5s
+
+################################################################################
+                      [1m Learning iteration 7/4000 [0m                       
+
+                       Computation: 795 steps/s (collection: 68.590s, learning 8.613s)
+               Value function loss: 43.6422
+                    Surrogate loss: 0.0007
+             Mean action noise std: 1.00
+                       Mean reward: -62.08
+                         Mean cost: 15.30
+               Mean episode length: 177.50
+      Mean episode rew_action_rate: -0.0865
+       Mean episode rew_ang_vel_xy: -0.3099
+        Mean episode rew_collision: -3.4921
+          Mean episode rew_dof_acc: -0.1310
+   Mean episode rew_dof_pos_limits: -0.0001
+          Mean episode rew_dof_vel: -0.0635
+   Mean episode rew_dof_vel_limits: -0.1824
+   Mean episode rew_feet_collision: -0.0035
+              Mean episode rew_fly: -0.5250
+        Mean episode rew_lin_vel_z: -0.0863
+           Mean episode rew_nomove: -0.0126
+      Mean episode rew_orientation: -1.0718
+Mean episode rew_reach_heading_target: 0.0064
+Mean episode rew_reach_pos_target_soft: 0.1651
+Mean episode rew_reach_pos_target_tight: 0.0224
+  Mean episode rew_stand_still_pos: -0.0048
+      Mean episode rew_termination: -0.2032
+    Mean episode rew_torque_limits: -0.6197
+          Mean episode rew_torques: -0.0925
+         Mean episode rew_velo_dir: 0.0180
+        Mean episode terrain_level: 0.6199
+--------------------------------------------------------------------------------
+                   Total timesteps: 491520
+                    Iteration time: 77.20s
+                        Total time: 615.11s
+                               ETA: 307016.8s
+
+################################################################################
+                      [1m Learning iteration 8/4000 [0m                       
+
+                       Computation: 798 steps/s (collection: 68.319s, learning 8.616s)
+               Value function loss: 35.6841
+                    Surrogate loss: 0.0043
+             Mean action noise std: 1.00
+                       Mean reward: -56.56
+                         Mean cost: 13.92
+               Mean episode length: 180.92
+      Mean episode rew_action_rate: -0.0914
+       Mean episode rew_ang_vel_xy: -0.3205
+        Mean episode rew_collision: -3.3513
+          Mean episode rew_dof_acc: -0.1374
+   Mean episode rew_dof_pos_limits: -0.0001
+          Mean episode rew_dof_vel: -0.0664
+   Mean episode rew_dof_vel_limits: -0.1758
+   Mean episode rew_feet_collision: -0.0109
+              Mean episode rew_fly: -0.4727
+        Mean episode rew_lin_vel_z: -0.0862
+           Mean episode rew_nomove: -0.0112
+      Mean episode rew_orientation: -1.0166
+Mean episode rew_reach_heading_target: 0.0063
+Mean episode rew_reach_pos_target_soft: 0.2384
+Mean episode rew_reach_pos_target_tight: 0.0265
+  Mean episode rew_stand_still_pos: -0.0008
+      Mean episode rew_termination: -0.1908
+    Mean episode rew_torque_limits: -0.6228
+          Mean episode rew_torques: -0.0984
+         Mean episode rew_velo_dir: 0.0134
+        Mean episode terrain_level: 0.5185
+--------------------------------------------------------------------------------
+                   Total timesteps: 552960
+                    Iteration time: 76.94s
+                        Total time: 692.05s
+                               ETA: 306960.5s
+
+################################################################################
+                      [1m Learning iteration 9/4000 [0m                       
+
+                       Computation: 795 steps/s (collection: 68.649s, learning 8.616s)
+               Value function loss: 35.6794
+                    Surrogate loss: 0.0043
+             Mean action noise std: 1.00
+                       Mean reward: -52.94
+                         Mean cost: 12.60
+               Mean episode length: 153.49
+      Mean episode rew_action_rate: -0.0894
+       Mean episode rew_ang_vel_xy: -0.3167
+        Mean episode rew_collision: -3.1169
+          Mean episode rew_dof_acc: -0.1339
+   Mean episode rew_dof_pos_limits: -0.0001
+          Mean episode rew_dof_vel: -0.0652
+   Mean episode rew_dof_vel_limits: -0.1769
+   Mean episode rew_feet_collision: -0.0035
+              Mean episode rew_fly: -0.5012
+        Mean episode rew_lin_vel_z: -0.0891
+           Mean episode rew_nomove: -0.0133
+      Mean episode rew_orientation: -1.0474
+Mean episode rew_reach_heading_target: 0.0031
+Mean episode rew_reach_pos_target_soft: 0.1729
+Mean episode rew_reach_pos_target_tight: 0.0282
+  Mean episode rew_stand_still_pos: -0.0055
+      Mean episode rew_termination: -0.2002
+    Mean episode rew_torque_limits: -0.5641
+          Mean episode rew_torques: -0.0952
+         Mean episode rew_velo_dir: 0.0165
+        Mean episode terrain_level: 0.4280
+--------------------------------------------------------------------------------
+                   Total timesteps: 614400
+                    Iteration time: 77.27s
+                        Total time: 769.31s
+                               ETA: 307031.8s
+
+################################################################################
+                      [1m Learning iteration 10/4000 [0m                      
+
+                       Computation: 790 steps/s (collection: 69.064s, learning 8.626s)
+               Value function loss: 33.7514
+                    Surrogate loss: 0.0107
+             Mean action noise std: 1.00
+                       Mean reward: -52.36
+                         Mean cost: 11.46
+               Mean episode length: 177.79
+      Mean episode rew_action_rate: -0.0901
+       Mean episode rew_ang_vel_xy: -0.3187
+        Mean episode rew_collision: -2.7493
+          Mean episode rew_dof_acc: -0.1341
+   Mean episode rew_dof_pos_limits: -0.0001
+          Mean episode rew_dof_vel: -0.0655
+   Mean episode rew_dof_vel_limits: -0.1879
+   Mean episode rew_feet_collision: -0.0047
+              Mean episode rew_fly: -0.4738
+        Mean episode rew_lin_vel_z: -0.0893
+           Mean episode rew_nomove: -0.0118
+      Mean episode rew_orientation: -0.9965
+Mean episode rew_reach_heading_target: 0.0000
+Mean episode rew_reach_pos_target_soft: 0.1537
+Mean episode rew_reach_pos_target_tight: 0.0109
+  Mean episode rew_stand_still_pos: 0.0000
+      Mean episode rew_termination: -0.1988
+    Mean episode rew_torque_limits: -0.6125
+          Mean episode rew_torques: -0.0966
+         Mean episode rew_velo_dir: 0.0292
+        Mean episode terrain_level: 0.3589
+--------------------------------------------------------------------------------
+                   Total timesteps: 675840
+                    Iteration time: 77.69s
+                        Total time: 847.00s
+                               ETA: 307230.2s
+
+################################################################################
+                      [1m Learning iteration 11/4000 [0m                      
+
+                       Computation: 793 steps/s (collection: 68.841s, learning 8.622s)
+               Value function loss: 30.6871
+                    Surrogate loss: 0.0017
+             Mean action noise std: 1.00
+                       Mean reward: -58.63
+                         Mean cost: 13.82
+               Mean episode length: 162.76
+      Mean episode rew_action_rate: -0.0853
+       Mean episode rew_ang_vel_xy: -0.3064
+        Mean episode rew_collision: -2.8735
+          Mean episode rew_dof_acc: -0.1273
+   Mean episode rew_dof_pos_limits: -0.0001
+          Mean episode rew_dof_vel: -0.0624
+   Mean episode rew_dof_vel_limits: -0.1743
+   Mean episode rew_feet_collision: -0.0045
+              Mean episode rew_fly: -0.4905
+        Mean episode rew_lin_vel_z: -0.0849
+           Mean episode rew_nomove: -0.0146
+      Mean episode rew_orientation: -1.0080
+Mean episode rew_reach_heading_target: 0.0077
+Mean episode rew_reach_pos_target_soft: 0.1788
+Mean episode rew_reach_pos_target_tight: 0.0139
+  Mean episode rew_stand_still_pos: 0.0000
+      Mean episode rew_termination: -0.2031
+    Mean episode rew_torque_limits: -0.6014
+          Mean episode rew_torques: -0.0910
+         Mean episode rew_velo_dir: 0.0168
+        Mean episode terrain_level: 0.3004
+--------------------------------------------------------------------------------
+                   Total timesteps: 737280
+                    Iteration time: 77.46s
+                        Total time: 924.46s
+                               ETA: 307307.1s
+
+################################################################################
+                      [1m Learning iteration 12/4000 [0m                      
+
+                       Computation: 798 steps/s (collection: 68.369s, learning 8.619s)
+               Value function loss: 33.5109
+                    Surrogate loss: -0.0007
+             Mean action noise std: 1.00
+                       Mean reward: -57.99
+                         Mean cost: 13.12
+               Mean episode length: 183.28
+      Mean episode rew_action_rate: -0.0966
+       Mean episode rew_ang_vel_xy: -0.3404
+        Mean episode rew_collision: -3.1241
+          Mean episode rew_dof_acc: -0.1432
+   Mean episode rew_dof_pos_limits: -0.0001
+          Mean episode rew_dof_vel: -0.0701
+   Mean episode rew_dof_vel_limits: -0.1996
+   Mean episode rew_feet_collision: -0.0161
+              Mean episode rew_fly: -0.4986
+        Mean episode rew_lin_vel_z: -0.0906
+           Mean episode rew_nomove: -0.0131
+      Mean episode rew_orientation: -1.0596
+Mean episode rew_reach_heading_target: 0.0018
+Mean episode rew_reach_pos_target_soft: 0.1547
+Mean episode rew_reach_pos_target_tight: 0.0111
+  Mean episode rew_stand_still_pos: 0.0000
+      Mean episode rew_termination: -0.2012
+    Mean episode rew_torque_limits: -0.6666
+          Mean episode rew_torques: -0.1031
+         Mean episode rew_velo_dir: 0.0187
+        Mean episode terrain_level: 0.2494
+--------------------------------------------------------------------------------
+                   Total timesteps: 798720
+                    Iteration time: 76.99s
+                        Total time: 1001.45s
+                               ETA: 307214.5s
+
+################################################################################
+                      [1m Learning iteration 13/4000 [0m                      
+
+                       Computation: 789 steps/s (collection: 69.156s, learning 8.619s)
+               Value function loss: 26.9857
+                    Surrogate loss: -0.0006
+             Mean action noise std: 0.99
+                       Mean reward: -51.55
+                         Mean cost: 11.52
+               Mean episode length: 166.24
+      Mean episode rew_action_rate: -0.0928
+       Mean episode rew_ang_vel_xy: -0.3292
+        Mean episode rew_collision: -2.7493
+          Mean episode rew_dof_acc: -0.1372
+   Mean episode rew_dof_pos_limits: -0.0001
+          Mean episode rew_dof_vel: -0.0673
+   Mean episode rew_dof_vel_limits: -0.1839
+   Mean episode rew_feet_collision: -0.0025
+              Mean episode rew_fly: -0.4856
+        Mean episode rew_lin_vel_z: -0.0881
+           Mean episode rew_nomove: -0.0151
+      Mean episode rew_orientation: -1.0197
+Mean episode rew_reach_heading_target: 0.0027
+Mean episode rew_reach_pos_target_soft: 0.1669
+Mean episode rew_reach_pos_target_tight: 0.0118
+  Mean episode rew_stand_still_pos: 0.0000
+      Mean episode rew_termination: -0.2029
+    Mean episode rew_torque_limits: -0.6538
+          Mean episode rew_torques: -0.0985
+         Mean episode rew_velo_dir: 0.0206
+        Mean episode terrain_level: 0.1944
+--------------------------------------------------------------------------------
+                   Total timesteps: 860160
+                    Iteration time: 77.77s
+                        Total time: 1079.23s
+                               ETA: 307348.2s
+
+################################################################################
+                      [1m Learning iteration 14/4000 [0m                      
+
+                       Computation: 794 steps/s (collection: 68.742s, learning 8.623s)
+               Value function loss: 26.9535
+                    Surrogate loss: -0.0022
+             Mean action noise std: 0.99
+                       Mean reward: -58.75
+                         Mean cost: 13.51
+               Mean episode length: 190.21
+      Mean episode rew_action_rate: -0.0942
+       Mean episode rew_ang_vel_xy: -0.3322
+        Mean episode rew_collision: -2.8655
+          Mean episode rew_dof_acc: -0.1400
+   Mean episode rew_dof_pos_limits: -0.0001
+          Mean episode rew_dof_vel: -0.0687
+   Mean episode rew_dof_vel_limits: -0.1990
+   Mean episode rew_feet_collision: -0.0041
+              Mean episode rew_fly: -0.4675
+        Mean episode rew_lin_vel_z: -0.0894
+           Mean episode rew_nomove: -0.0153
+      Mean episode rew_orientation: -1.0372
+Mean episode rew_reach_heading_target: 0.0094
+Mean episode rew_reach_pos_target_soft: 0.2594
+Mean episode rew_reach_pos_target_tight: 0.0314
+  Mean episode rew_stand_still_pos: -0.0044
+      Mean episode rew_termination: -0.1921
+    Mean episode rew_torque_limits: -0.6855
+          Mean episode rew_torques: -0.1011
+         Mean episode rew_velo_dir: 0.0234
+        Mean episode terrain_level: 0.1633
+--------------------------------------------------------------------------------
+                   Total timesteps: 921600
+                    Iteration time: 77.37s
+                        Total time: 1156.59s
+                               ETA: 307344.9s
+
+################################################################################
+                      [1m Learning iteration 15/4000 [0m                      
+
+                       Computation: 796 steps/s (collection: 68.539s, learning 8.622s)
+               Value function loss: 19.6703
+                    Surrogate loss: -0.0013
+             Mean action noise std: 0.99
+                       Mean reward: -46.03
+                         Mean cost: 9.12
+               Mean episode length: 201.78
+      Mean episode rew_action_rate: -0.1036
+       Mean episode rew_ang_vel_xy: -0.3571
+        Mean episode rew_collision: -2.4803
+          Mean episode rew_dof_acc: -0.1511
+   Mean episode rew_dof_pos_limits: -0.0001
+          Mean episode rew_dof_vel: -0.0744
+   Mean episode rew_dof_vel_limits: -0.2009
+   Mean episode rew_feet_collision: -0.0051
+              Mean episode rew_fly: -0.4625
+        Mean episode rew_lin_vel_z: -0.0945
+           Mean episode rew_nomove: -0.0152
+      Mean episode rew_orientation: -1.0224
+Mean episode rew_reach_heading_target: 0.0114
+Mean episode rew_reach_pos_target_soft: 0.2268
+Mean episode rew_reach_pos_target_tight: 0.0188
+  Mean episode rew_stand_still_pos: 0.0000
+      Mean episode rew_termination: -0.1896
+    Mean episode rew_torque_limits: -0.7567
+          Mean episode rew_torques: -0.1110
+         Mean episode rew_velo_dir: 0.0186
+        Mean episode terrain_level: 0.1305
+--------------------------------------------------------------------------------
+                   Total timesteps: 983040
+                    Iteration time: 77.16s
+                        Total time: 1233.75s
+                               ETA: 307281.5s
+
+################################################################################
+                      [1m Learning iteration 16/4000 [0m                      
+
+                       Computation: 797 steps/s (collection: 68.465s, learning 8.619s)
+               Value function loss: 19.4290
+                    Surrogate loss: -0.0037
+             Mean action noise std: 0.99
+                       Mean reward: -50.90
+                         Mean cost: 10.96
+               Mean episode length: 227.80
+      Mean episode rew_action_rate: -0.1057
+       Mean episode rew_ang_vel_xy: -0.3605
+        Mean episode rew_collision: -2.3165
+          Mean episode rew_dof_acc: -0.1541
+   Mean episode rew_dof_pos_limits: -0.0001
+          Mean episode rew_dof_vel: -0.0760
+   Mean episode rew_dof_vel_limits: -0.1962
+   Mean episode rew_feet_collision: -0.0089
+              Mean episode rew_fly: -0.4404
+        Mean episode rew_lin_vel_z: -0.0936
+           Mean episode rew_nomove: -0.0121
+      Mean episode rew_orientation: -0.9689
+Mean episode rew_reach_heading_target: 0.0049
+Mean episode rew_reach_pos_target_soft: 0.3238
+Mean episode rew_reach_pos_target_tight: 0.0276
+  Mean episode rew_stand_still_pos: 0.0000
+      Mean episode rew_termination: -0.1794
+    Mean episode rew_torque_limits: -0.7044
+          Mean episode rew_torques: -0.1136
+         Mean episode rew_velo_dir: 0.0243
+        Mean episode terrain_level: 0.1052
+--------------------------------------------------------------------------------
+                   Total timesteps: 1044480
+                    Iteration time: 77.08s
+                        Total time: 1310.84s
+                               ETA: 307198.2s
+
+################################################################################
+                      [1m Learning iteration 17/4000 [0m                      
+
+                       Computation: 793 steps/s (collection: 68.799s, learning 8.603s)
+               Value function loss: 23.7291
+                    Surrogate loss: -0.0032
+             Mean action noise std: 0.98
+                       Mean reward: -49.41
+                         Mean cost: 11.02
+               Mean episode length: 185.16
+      Mean episode rew_action_rate: -0.1014
+       Mean episode rew_ang_vel_xy: -0.3482
+        Mean episode rew_collision: -2.5988
+          Mean episode rew_dof_acc: -0.1475
+   Mean episode rew_dof_pos_limits: -0.0000
+          Mean episode rew_dof_vel: -0.0728
+   Mean episode rew_dof_vel_limits: -0.1899
+   Mean episode rew_feet_collision: -0.0056
+              Mean episode rew_fly: -0.4115
+        Mean episode rew_lin_vel_z: -0.0888
+           Mean episode rew_nomove: -0.0108
+      Mean episode rew_orientation: -0.9749
+Mean episode rew_reach_heading_target: 0.0135
+Mean episode rew_reach_pos_target_soft: 0.2842
+Mean episode rew_reach_pos_target_tight: 0.0230
+  Mean episode rew_stand_still_pos: 0.0000
+      Mean episode rew_termination: -0.1814
+    Mean episode rew_torque_limits: -0.7109
+          Mean episode rew_torques: -0.1103
+         Mean episode rew_velo_dir: 0.0222
+        Mean episode terrain_level: 0.0843
+--------------------------------------------------------------------------------
+                   Total timesteps: 1105920
+                    Iteration time: 77.40s
+                        Total time: 1388.24s
+                               ETA: 307186.1s
+
+################################################################################
+                      [1m Learning iteration 18/4000 [0m                      
+
+                       Computation: 793 steps/s (collection: 68.788s, learning 8.615s)
+               Value function loss: 17.2980
+                    Surrogate loss: -0.0038
+             Mean action noise std: 0.98
+                       Mean reward: -45.27
+                         Mean cost: 8.92
+               Mean episode length: 205.11
+      Mean episode rew_action_rate: -0.1066
+       Mean episode rew_ang_vel_xy: -0.3692
+        Mean episode rew_collision: -2.1109
+          Mean episode rew_dof_acc: -0.1531
+   Mean episode rew_dof_pos_limits: -0.0001
+          Mean episode rew_dof_vel: -0.0760
+   Mean episode rew_dof_vel_limits: -0.1920
+   Mean episode rew_feet_collision: -0.0027
+              Mean episode rew_fly: -0.4285
+        Mean episode rew_lin_vel_z: -0.0939
+           Mean episode rew_nomove: -0.0152
+      Mean episode rew_orientation: -0.9539
+Mean episode rew_reach_heading_target: 0.0139
+Mean episode rew_reach_pos_target_soft: 0.2979
+Mean episode rew_reach_pos_target_tight: 0.0306
+  Mean episode rew_stand_still_pos: -0.0007
+      Mean episode rew_termination: -0.1903
+    Mean episode rew_torque_limits: -0.7414
+          Mean episode rew_torques: -0.1145
+         Mean episode rew_velo_dir: 0.0284
+        Mean episode terrain_level: 0.0665
+--------------------------------------------------------------------------------
+                   Total timesteps: 1167360
+                    Iteration time: 77.40s
+                        Total time: 1465.64s
+                               ETA: 307167.3s
+
+################################################################################
+                      [1m Learning iteration 19/4000 [0m                      
+
+                       Computation: 791 steps/s (collection: 69.037s, learning 8.620s)
+               Value function loss: 15.9868
+                    Surrogate loss: -0.0025
+             Mean action noise std: 0.98
+                       Mean reward: -48.76
+                         Mean cost: 10.54
+               Mean episode length: 192.88
+      Mean episode rew_action_rate: -0.1039
+       Mean episode rew_ang_vel_xy: -0.3526
+        Mean episode rew_collision: -2.1781
+          Mean episode rew_dof_acc: -0.1498
+   Mean episode rew_dof_pos_limits: -0.0001
+          Mean episode rew_dof_vel: -0.0742
+   Mean episode rew_dof_vel_limits: -0.1937
+   Mean episode rew_feet_collision: -0.0007
+              Mean episode rew_fly: -0.4196
+        Mean episode rew_lin_vel_z: -0.0916
+           Mean episode rew_nomove: -0.0154
+      Mean episode rew_orientation: -0.9414
+Mean episode rew_reach_heading_target: 0.0069
+Mean episode rew_reach_pos_target_soft: 0.3311
+Mean episode rew_reach_pos_target_tight: 0.0318
+  Mean episode rew_stand_still_pos: 0.0000
+      Mean episode rew_termination: -0.1783
+    Mean episode rew_torque_limits: -0.6954
+          Mean episode rew_torques: -0.1112
+         Mean episode rew_velo_dir: 0.0262
+        Mean episode terrain_level: 0.0573
+--------------------------------------------------------------------------------
+                   Total timesteps: 1228800
+                    Iteration time: 77.66s
+                        Total time: 1543.30s
+                               ETA: 307193.3s
+

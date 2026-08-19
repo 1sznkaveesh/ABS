@@ -1,0 +1,5 @@
+bash: /home/kaveesh/miniconda3/lib/libtinfo.so.6: no version information available (required by bash)
+[2026-08-18 17:19:18] PHASE 1 RA training (official loop, seed-1 C2000)
+[2026-08-18 19:13:30]   seed-1 RA SHA 3a08e96909c471dae82e993a0e6ef5e6b89e9792488cfeb81cf6fd7903d97364
+[2026-08-18 19:13:30] PHASE 2 recovery-OFF IID diags (replay sources, seeds 21/22)
+scripts_smoke/d1_repl_run.sh: line 57: 64643 Killed                  RECOVERY_OFF=1 SHIFT=iid EVAL_SEED=${s} OUT=${OUT} timeout 86400 ${PY} "${SCRIPTS}/s5_diag_run.py" --task=go1_pos_rough --num_envs=1000 --headless --load_run=${RUN_NAME} --checkpoint=${CHECKPOINT} --testRA --seed=${s} > "${LOGS_DIR}/diag_iid_s${s}_off_s1.log" 2>&1

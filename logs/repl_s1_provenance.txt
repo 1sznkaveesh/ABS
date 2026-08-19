@@ -1,0 +1,79 @@
+[2026-08-18 17:19:18] PHASE 1 RA training (official loop, seed-1 C2000)
+[2026-08-18 19:13:30]   seed-1 RA SHA 3a08e96909c471dae82e993a0e6ef5e6b89e9792488cfeb81cf6fd7903d97364
+[2026-08-18 19:13:30] PHASE 2 recovery-OFF IID diags (replay sources, seeds 21/22)
+
+[2026-08-18 22:18:41] OOM KILL in prior phase-2 attempt (s21, ~124k iters, anon-rss 10.8GB, 16GB box); runner aborted per STOP protocol.
+[2026-08-18 22:18:41] USER-APPROVED recovery: SIGTERM-cutoff collection at verified seed-0 depths (s21 71044, s22 103013; phase-3 6716/6753/6421). Only change: memory-safe termination mechanism.
+[2026-08-18 22:18:46] PHASE 2 recovery-OFF IID diags (replay sources, seeds 21/22)
+[2026-08-18 23:21:23]   diag_iid_s21_off_s1.log: SIGTERM cutoff at block 71076 (target 71044); SHA 9c81b7d8ee5cd93ad429b9698614207b705829fd5bd571ec578a84823a097515
+[2026-08-19 00:55:57] s22 collector OOM-killed (rc=137) DURING the SIGTERM save at block 103055 (pool ~5.1GB; torch.stack transient 2x + ~5GB sim overhead > 16GB).
+[2026-08-19 00:55:57] FIX (same approved mechanism category): memory-safe chunked save in s5_diag_run.py (_stack_safe, bit-identical to torch.stack, verified); SKIP-if-exists guard mirrors validated matrix runner. s21 pool kept (SHA 9c81b7d8...); only s22 re-collected.
+[2026-08-19 00:55:58] PHASE 2 recovery-OFF IID diags (replay sources, seeds 21/22)
+[2026-08-19 00:55:58]   diag_iid_s21_off_s1.log: SKIP (pool exists; not re-collected)
+[2026-08-19 02:25:43]   diag_iid_s22_off_s1.log: SIGTERM cutoff at block 103039 (target 103013); SHA f73a0bc8cddaeff0ac20504fe8ff0897a4f3c9d106ce5237cb6de7947db3c157
+[2026-08-19 02:25:47] RUN COMPLETE (phase 2)
+[2026-08-19 08:30:12] PHASE 4 OFF replay build (2M tuples, seeds 21/22 only)
+[2026-08-19 08:30:29]   replay_iid_2m_off.pt SHA c71a9cf2ab61ffec2f56fbc50f5048de84f9f9c37c4ec49837432e465665962b
+[2026-08-19 08:30:29] RUN COMPLETE (phase 4)
+[2026-08-19 12:12:41] PHASE 3 calibration/probe diags (S5 + IID ACTIVE, seeds 21/22)
+[2026-08-19 12:19:44]   diag_s5_s21_s1.log: SIGTERM cutoff at block 6804 (target 6716); SHA b3adc002f8296b310ca3f498604bc6518be5780bf47720eb92c5bd2383ebbc8b
+[2026-08-19 12:26:48]   diag_s5_s22_s1.log: SIGTERM cutoff at block 6851 (target 6753); SHA fbe181c62fb0a7af82aac08ceba559e0fded321246df686bfcd2076ff1b27e49
+[2026-08-19 12:33:21]   diag_iid_s21_s1.log: SIGTERM cutoff at block 6475 (target 6421); SHA 5fb3be427134307916f3b46815d7c976ca78430b9f97b6438599b05055bed56e
+[2026-08-19 12:33:23] RUN COMPLETE (phase 3)
+[2026-08-19 12:39:38] PHASE 5 sanity adaptation (2,000 steps, SANITY=1)
+[2026-08-19 12:41:24]   sanity manifest /home/kaveesh/New/experiments/ABS/logs_smoke/d1_off_sanity_s1.log
+[2026-08-19 12:41:24] RUN COMPLETE (phase 5)
+[2026-08-19 12:46:04] PHASE 6 O/O adaptation (3 x 45,000 steps, seed 21, lambda 1e-3)
+[2026-08-19 13:20:32]   round 1 complete
+[2026-08-19 13:23:23] WORKSTATION SWITCH STOP: runner shell SIGTERM'd; Round-2 python clean SIGTERM-save (step ~1260/45000, round2_latest partial, DISCARDED on resume); Round 1 full checkpoint finalized. Resume state -> docs/RESUME_STATE_SEED1.md. Nothing launched after.
+
+2026-08-19 15:41 — ROUND 2 ACCEPTED (resumed from round1_full; full 45,000 iterations verified: 2,199 updates, cadence 20, first 1020 last 44980; sim counter 402,349 @ 44,980 matches per-iteration rate; head L2 delta r1->r2 0.387349; head_delta_final 1.3796; probe -0.7597 -> -0.7700; replay_sha c71a9cf2... match; head finite; wall time ~5 min = seed-0 rounds' normal rate; round-1's 34 min was the slow outlier).
+2026-08-19 15:40 — ROUND 3 COMPLETE: d1_off_l1e-3_s21_s1_round3_full.pt + head + manifest + stats; resuming round 3 from round2_full confirmed in log; updates=2,199, cadence 20 (1020..44980); head L2 delta r2->r3 0.262582; head_delta_final 1.5442; losses online 0.2933 / replay 0.2661 / l2 0.002148 / grad_norm 2.0931; probe -0.7700 -> -0.7760; replay_sha c71a9cf2... match; 65 params finite; canonical RA SHA re-verified after round (3a08e96909c471da); seed-0 untouched (RA 4aeb832f..., replay 844a57a7...); no processes running; STOPPED before tau-fit per user instruction.
+[2026-08-19 17:33:37] PHASE 7 D2a threshold fit (calibration seeds 21/22 only)
+[2026-08-19 17:33:43]   seed-1 fitted tau -0.5751953125
+[2026-08-19 17:33:43] RUN COMPLETE (phase 7)
+2026-08-19 17:33 — PHASE 5 (runner 7) D2a FIT COMPLETE: seed-1 fresh tau = -0.5751953125 (NOT seed-0 -0.1384); calibration diag_s5_s21.pt (9,483,000 pairs) + diag_s5_s22.pt (9,513,000 pairs) = 18,996,000 pairs, seeds 21/22 only; head = d1_off_l1e-3_s21_s1_round3_full.pt SHA 920962307a459574; false_safe_at_tau 0.3441 (calibration, not a gate); unnecessary_rate_at_tau 0.2999 <= 0.30 budget; fit_oo_manifest.json + d2a_tau_oo.json saved to d2_fit_oo_s1; seeds 23/24/25 asserted absent.
+[2026-08-19 17:34:11] PHASE 8 held-out evals (18: A x6, Coff x6, Ctau x6; seeds 23/24/25)
+[2026-08-19 17:41:11]   A_iid_s23: rc=124 (expected 420 s SIGTERM-save)
+[2026-08-19 17:41:13]   A_iid_s23: artifact saved + schema/finite OK
+[2026-08-19 17:48:13]   Coff_iid_s23: rc=124 (expected 420 s SIGTERM-save)
+[2026-08-19 17:48:14]   Coff_iid_s23: artifact saved + schema/finite OK
+[2026-08-19 17:55:15]   Ctau_iid_s23: rc=124 (expected 420 s SIGTERM-save)
+[2026-08-19 17:55:17]   Ctau_iid_s23: artifact saved + schema/finite OK
+[2026-08-19 18:02:17]   A_iid_s24: rc=124 (expected 420 s SIGTERM-save)
+[2026-08-19 18:02:18]   A_iid_s24: artifact saved + schema/finite OK
+[2026-08-19 18:09:19]   Coff_iid_s24: rc=124 (expected 420 s SIGTERM-save)
+[2026-08-19 18:09:20]   Coff_iid_s24: artifact saved + schema/finite OK
+[2026-08-19 18:16:21]   Ctau_iid_s24: rc=124 (expected 420 s SIGTERM-save)
+[2026-08-19 18:16:22]   Ctau_iid_s24: artifact saved + schema/finite OK
+[2026-08-19 18:23:23]   A_iid_s25: rc=124 (expected 420 s SIGTERM-save)
+[2026-08-19 18:23:25]   A_iid_s25: artifact saved + schema/finite OK
+[2026-08-19 18:30:26]   Coff_iid_s25: rc=124 (expected 420 s SIGTERM-save)
+[2026-08-19 18:30:27]   Coff_iid_s25: artifact saved + schema/finite OK
+[2026-08-19 18:37:28]   Ctau_iid_s25: rc=124 (expected 420 s SIGTERM-save)
+[2026-08-19 18:37:29]   Ctau_iid_s25: artifact saved + schema/finite OK
+[2026-08-19 18:44:30]   A_s5_goal_distance_s23: rc=124 (expected 420 s SIGTERM-save)
+[2026-08-19 18:44:31]   A_s5_goal_distance_s23: artifact saved + schema/finite OK
+[2026-08-19 18:51:32]   Coff_s5_goal_distance_s23: rc=124 (expected 420 s SIGTERM-save)
+[2026-08-19 18:51:33]   Coff_s5_goal_distance_s23: artifact saved + schema/finite OK
+[2026-08-19 18:58:34]   Ctau_s5_goal_distance_s23: rc=124 (expected 420 s SIGTERM-save)
+[2026-08-19 18:58:35]   Ctau_s5_goal_distance_s23: artifact saved + schema/finite OK
+[2026-08-19 19:05:36]   A_s5_goal_distance_s24: rc=124 (expected 420 s SIGTERM-save)
+[2026-08-19 19:05:37]   A_s5_goal_distance_s24: artifact saved + schema/finite OK
+[2026-08-19 19:12:38]   Coff_s5_goal_distance_s24: rc=124 (expected 420 s SIGTERM-save)
+[2026-08-19 19:12:39]   Coff_s5_goal_distance_s24: artifact saved + schema/finite OK
+[2026-08-19 19:19:40]   Ctau_s5_goal_distance_s24: rc=124 (expected 420 s SIGTERM-save)
+[2026-08-19 19:19:41]   Ctau_s5_goal_distance_s24: artifact saved + schema/finite OK
+[2026-08-19 19:26:42]   A_s5_goal_distance_s25: rc=124 (expected 420 s SIGTERM-save)
+[2026-08-19 19:26:43]   A_s5_goal_distance_s25: artifact saved + schema/finite OK
+[2026-08-19 19:33:44]   Coff_s5_goal_distance_s25: rc=124 (expected 420 s SIGTERM-save)
+[2026-08-19 19:33:45]   Coff_s5_goal_distance_s25: artifact saved + schema/finite OK
+[2026-08-19 19:40:45]   Ctau_s5_goal_distance_s25: rc=124 (expected 420 s SIGTERM-save)
+[2026-08-19 19:40:47]   Ctau_s5_goal_distance_s25: artifact saved + schema/finite OK
+[2026-08-19 19:40:47] RUN COMPLETE (phase 8)
+[2026-08-19 19:43:35] PHASE 9 replication gates (G1/G2/G3)
+[2026-08-19 19:43:56]   analysis log /home/kaveesh/New/experiments/ABS/logs_smoke/d1_repl_analyze_s1.log
+[2026-08-19 19:43:56] RUN COMPLETE (phase 9)
+2026-08-19 19:40 — PHASE 8 (runner 8) EVALS COMPLETE: 18/18 artifacts (A x6, Coff x6, Ctau x6; iid + s5_goal_distance x seeds 23/24/25), all schema-complete + finite, depths 6188-7599 steps, 420s SIGTERM-save protocol; A=seed-1 frozen RA; Coff=round-3 head per-step -0.05; Ctau=round-3 head at fresh tau -0.5752; backbones verified bitwise == canonical in all C evals; canonical RA SHA 3a08e96909c471da verified at every eval start.
+2026-08-19 19:43 — PHASE 9 (runner 9) GATES: G1 O/O S5 fs=0.0884% (<=0.10) PASS; G2 O/O IID fs=0.6192% (>=0.20) PASS; G3 Ctau IID fs=0.0322% (>=0.20) FAIL (per-seed 0.0255/0.0324/0.0388). VERDICT: REPLICATION NOT CONFIRMED -> project closes as single-instance case study (spec section 11). No third instance, no second attempt, no method hunt. Ctau S5 stall: reach 12.15%, timeout 78.24%, fs 0.0000% (actS 81.58%).
+2026-08-19 19:50 — FINAL DELIVERABLES: docs/SECOND_INSTANCE_REPLICATION_RESULTS.md written (18 per-seed results, pooled mean+/-std, G1/G2/G3, NOT CONFIRMED verdict, FACT/RESULT/CAUSAL INFERENCE/LIMITATION labels, mechanism interpretation, final conclusion); docs/RESEARCH_LOG.md updated. STOP — final replication endpoint reached; no further launches.

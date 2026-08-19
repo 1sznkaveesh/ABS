@@ -1,0 +1,28 @@
+Importing module 'gym_38' (/home/kaveesh/miniconda3/envs/abs/lib/python3.8/site-packages/isaacgym/_bindings/linux-x86_64/gym_38.so)
+Setting GYM_USD_PLUG_INFO_PATH to /home/kaveesh/miniconda3/envs/abs/lib/python3.8/site-packages/isaacgym/_bindings/linux-x86_64/usd/plugInfo.json
+PyTorch version 2.2.2+cu121
+Device count 1
+/home/kaveesh/miniconda3/envs/abs/lib/python3.8/site-packages/isaacgym/_bindings/src/gymtorch
+Using /home/kaveesh/.cache/torch_extensions/py38_cu121 as PyTorch extensions root...
+Emitting ninja build file /home/kaveesh/.cache/torch_extensions/py38_cu121/gymtorch/build.ninja...
+Building extension module gymtorch...
+Allowing ninja to set a default number of workers... (overridable by setting the environment variable MAX_JOBS=N)
+ninja: no work to do.
+Loading extension module gymtorch...
+device: cuda
+imported twist_eps = 0.05 (V_threshold = -0.05 )
+imported twist_min = [-1.5, -0.30000001192092896, -3.0] twist_max = [1.5, 0.30000001192092896, 3.0]
+
+[Case A] V_hat=+0.500 (> -0.05) -> recovery=[True, True, True, True, True, True, True, True]
+[Case B] V_hat=-0.500 (< -0.05) -> recovery=[False, False, False, False, False, False, False, False]
+[Case C] RA output finite=True bounded(|V|<1)=True
+[Case D] recovery policy obs(.,49) -> act(8, 12) finite=True
+
+=== SUMMARY ===
+  PASS  above_threshold_recovery
+  PASS  below_threshold_agile
+  PASS  finite_and_bounded
+  PASS  recovery_policy_49to12
+SWITCHING DIRECTION CONFIRMED: V_hat>=V_threshold -> RECOVERY ; V_hat<V_threshold -> AGILE
+ALL PASS
+exit=0

@@ -1,0 +1,29 @@
+{
+  "spec": "docs/PROJECT_ENDGAME_ROADMAP.md section 6 (Arm 1)",
+  "procedure": "D2a of d2_fit_run.py applied to O/O-head values",
+  "head": {
+    "file": "/home/kaveesh/New/experiments/ABS/repo/training/legged_gym/logs/go1_pos_rough/exported/RA_adapt/d1_off_l1e-3_s21_s1/d1_off_l1e-3_s21_s1_round3_full.pt",
+    "sha256": "920962307a45957457298ad9785eef932405633a7c007411046099e8a0aeec55"
+  },
+  "unnecessary_budget": 0.3,
+  "sources": [
+    {
+      "file": "diag_s5_s21.pt",
+      "sha256": "b3adc002f8296b310ca3f498604bc6518be5780bf47720eb92c5bd2383ebbc8b",
+      "n_pairs": 9483000,
+      "vpred_recomputed_with": "O/O round-3 head"
+    },
+    {
+      "file": "diag_s5_s22.pt",
+      "sha256": "fbe181c62fb0a7af82aac08ceba559e0fded321246df686bfcd2076ff1b27e49",
+      "n_pairs": 9513000,
+      "vpred_recomputed_with": "O/O round-3 head"
+    }
+  ],
+  "n_pairs_total": 18996000,
+  "d2a_oo": {
+    "tau": -0.5751953125,
+    "false_safe_rate_at_tau": 0.34413822647436815,
+    "unnecessary_rate_at_tau": 0.29986217808133836
+  }
+}

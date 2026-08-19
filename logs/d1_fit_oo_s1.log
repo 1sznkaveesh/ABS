@@ -1,0 +1,7 @@
+[FIT-OO] head: d1_off_l1e-3_s21_s1_round3_full.pt (5505 parameters, no grad)
+[FIT-OO] O/O head SHA: 920962307a459574
+[FIT-OO] diag_s5_s21.pt: 9483000 pairs
+[FIT-OO] diag_s5_s22.pt: 9513000 pairs
+[FIT-OO] calibration: 18996000 pairs, collision rate 0.00037
+[FIT-OO] D2a tau (O/O head) = -0.5752  (false-safe 0.344, unnecessary 0.300)
+[FIT-OO] saved to /home/kaveesh/New/experiments/ABS/repo/training/legged_gym/logs/go1_pos_rough/exported/RA_adapt/d2_fit_oo_s1
