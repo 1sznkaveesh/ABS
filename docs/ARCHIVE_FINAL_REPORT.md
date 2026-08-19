@@ -39,7 +39,8 @@ Points to the final clean commit (this report).
 ## Repository facts
 
 - Tracked files: **496**
-- Total tracked size: **60 MB** (archive directory 63 MB incl. `.git`)
+- Total tracked size: **60 MB**; archive directory **89 MB** incl. `.git`
+  (26 MB of loose objects)
 - Largest 20 tracked files:
 
 | Size | Path |
