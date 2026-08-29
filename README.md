@@ -15,7 +15,7 @@ locomotion.
 
 ABS equips a fast goal-reaching quadruped with a small **safety value network**
 that scores each state and switches the robot to a slow recovery policy when the
-score crosses a threshold. We reproduced the released system end-to-end, then
+score crosses a threshold. The released system was reproduced end-to-end, then
 asked a question the paper leaves open:
 
 **Can a recovery-switching safety value be repaired by online adaptation, and at
@@ -37,8 +37,7 @@ This is the **safety-utility operating-point trade-off**.
 ABS (RSS 2024): agile policy + safety value `v(s)` (19-dim state to scalar, a
 65-parameter linear head on a frozen backbone, `γ = 0.999999`) + recovery
 policy; the robot runs agile while `v(s) ≤ −0.05`, otherwise recovery drives.
-The paper's own limitation section admits distribution shift is unhandled; we
-reproduced that admission (0.97% of far-goal episodes collide with recovery
+The paper's own limitation section admits distribution shift is unhandled; that admission was reproduced (0.97% of far-goal episodes collide with recovery
 never firing) and built the rest of the study on it. All runs at smoke scale
 (1,000 envs; ~7,000-step held-out evaluation windows). See `docs/PAPER_SPEC.md`
 and `docs/REPOSITORY_AUDIT.md`.
@@ -186,5 +185,5 @@ research content.
 
 **Citation.** If you use any part of this archive, cite both the upstream ABS
 paper (see `CITATION.cff` and the Citation section above) and this repository.
-Do not imply that the vendored ABS code is mine, and do not redistribute the
+Do not imply that the vendored ABS code belongs to this archive, and do not redistribute the
 vendored code beyond the terms of CC BY-NC 4.0.
