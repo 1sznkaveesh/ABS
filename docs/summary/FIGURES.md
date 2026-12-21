@@ -1,4 +1,11 @@
-# PROFESSOR_FIGURES.md — 4 Proposed Figures
+# Figure guide
+
+> **Note added December 2026.** On the seed-1 policy the *frozen* value already had a far-goal
+> false-safe rate of 0.048%, lower than the adapted head's 0.088%
+> (`results/tables/seed1_final_false_safe.csv`). The seed-1 run therefore reproduces the
+> everyday penalty (0.102% → 0.619%), and the adapted head passes the absolute far-goal gate,
+> but it does not show a far-goal *improvement*. Read any statement below that "the far-goal
+> safety gain reproduces" with this in mind.
 
 No new experiments. All data exists in the validated corpus (`data_s5_diag/eval/` and `data_s1_diag/eval/`, SHA-pinned, metrics computed by the shared analysis scripts).
 

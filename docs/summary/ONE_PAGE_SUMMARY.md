@@ -1,4 +1,4 @@
-# PROFESSOR_1PAGE_SUMMARY.md
+# One-page summary
 
 ## TITLE
 **The Safety–Utility Trade-off of Online Adaptation of a Recovery-Switching Value Function in Agile Legged Locomotion**
@@ -19,14 +19,14 @@ When you retrain a recovery-switching value function online, can you fix its kno
 7. Reached the final verdict and packaged the result for discussion.
 
 ## KEY RESULT
-The far-goal safety gain and the everyday safety penalty **both reproduce on an independent base policy**:
+Adaptation raises everyday false-safe several-fold on **both** independent base policies. The far-goal improvement is seen on the first policy only, because the second policy's frozen value never had the far-goal failure:
 
-| | Far-goal false-safe | Everyday (IID) false-safe |
+| | Far-goal false-safe (frozen → adapted) | Everyday (IID) false-safe (frozen → adapted) |
 |---|---|---|
-| Policy instance #1 (seed-0) | 0.010% | 0.404% |
-| Policy instance #2 (seed-1) | 0.088% | 0.619% |
+| Policy instance #1 (seed-0) | 0.974% → 0.010% | 0.060% → 0.404% |
+| Policy instance #2 (seed-1) | 0.048% → 0.088% | 0.102% → 0.619% |
 
-Both instances: the adapted safety value makes far-goal collisions essentially disappear while everyday collisions-without-recovery rise several-fold. **The IID↔far-goal safety trade-off under online adaptation is reproducible across two independently selected base policies.**
+**The everyday-safety penalty of online adaptation reproduces across two independently selected base policies.** The far-goal gain, and the full pre-declared hypothesis, rest on the first policy only (see `docs/SECOND_INSTANCE_REPLICATION_RESULTS.md`).
 
 ## CRITICAL RESULT
 I then fitted a fresh switch threshold (on calibration data only) for instance #2. The fitted threshold **did** dramatically reduce everyday false-safe (0.619% → 0.032%) and far-goal false-safe (→ 0.000%) — **but the robot became unusably conservative**: recovery fired on 81.6% of steps, far-goal reach collapsed from ~78% to 12.2%, and 78% of episodes ended in timeouts. The same pattern holds on instance #1 (fitted threshold: 0.25% everyday false-safe at its calibration optimum — above the predeclared 0.20% gate, while reach was also degraded). **The "irreducible floor" hypothesis is rejected**: safety can be purchased with a more aggressive threshold, but the operating point that buys it destroys useful behavior. The correct characterization is a **safety–utility operating-point trade-off**, not an irreducible failure.

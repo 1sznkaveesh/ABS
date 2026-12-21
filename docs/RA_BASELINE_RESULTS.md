@@ -125,4 +125,4 @@ apples-to-apples comparison is A vs B, with the protocol test as reference.)
   `logs_smoke/test_ra_control_c3000_s{21,22,23}.log`
 - Checkpoints: trained RA (SHA above), frozen baselines ×3 (unchanged), control net (regenerated),
   backup `ra_trained_backup2.pt` (was in /tmp/opencode — may be cleaned; trained RA at canonical path is authoritative)
-- Docs: RA_READINESS.md, RA_CODE_TRACE.md, PAPER_CODE_DISCREPANCIES.md, SESSION_HANDOFF.md (superseded by this file)
+- Docs: RA_READINESS.md, RA_CODE_TRACE.md, PAPER_CODE_DISCREPANCIES.md, notes/SESSION_HANDOFF.md (superseded by this file)

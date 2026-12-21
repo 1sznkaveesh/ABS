@@ -1,7 +1,7 @@
 # SECOND_INSTANCE_REPLICATION_SPEC — Independent base-policy replication of the ABS O/O adaptation outcome
 
 Status: SPEC ONLY — no code modified, no training, no data collection.
-Date: 2026-08-18. Design authority: `docs/PI_LEVEL_PROJECT_AUDIT.md`.
+Date: 2026-08-18. Design authority: `docs/notes/PI_LEVEL_PROJECT_AUDIT.md`.
 Approved by user: 2026-08-18 (single final replication study; scope fixed; do not expand).
 
 ## Framing

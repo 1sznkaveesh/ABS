@@ -1,11 +1,16 @@
 #!/usr/bin/env python3
 """Figure 4: the operating-point trap - safety can be bought, but the price is the task.
 
+Note: the frozen points are baselines. The seed-1 frozen value already lies inside the
+usable region; no adapted or re-thresholded point does.
+
 Data:
   seed-1 (pooled seeds 23/24/25): results/tables/seed1_final_false_safe.csv
   seed-0 (pooled seeds 23/24/25): results/tables/seed0_reference.json
   seed-0 H target-pinning point:  docs/TARGET_FORMULATION_RESULTS.md (validated)
 No experiments are rerun.
+
+Run from the repository root:  python results/figures/fig4_operating_point.py
 """
 import json
 import matplotlib
@@ -40,6 +45,9 @@ ax.text(1.1, 3.5, "everyday-unsafe zone", fontsize=8, color="#8a2f2f", ha="cente
 
 for name, (fs, reach) in pts.items():
     mk, c = styles[name]
+    if fs <= 0:  # zero false-safe cannot be shown on a log axis; pin it to the left edge
+        fs = 0.0055
+        name = name + "  (fs = 0, drawn at axis edge)"
     ax.scatter(fs, reach, marker=mk, s=110, color=c, edgecolor="black", linewidth=0.8, zorder=3)
     ax.annotate(name, (fs, reach), textcoords="offset points", xytext=(8, 6), fontsize=8.5)
 
@@ -51,8 +59,7 @@ ax.text(0.30, 40, "seed-1: buying safety with a fitted\nthreshold collapses far-
 ax.set_xscale("log"); ax.set_xlim(0.005, 3.0); ax.set_ylim(0, 100)
 ax.set_xlabel("everyday (IID) false-safe rate, % of episodes")
 ax.set_ylabel("far-goal (S5) reach, % of episodes")
-ax.set_title("No tested operating point lands in the usable region: depopulation on one side, over-activation on the other",
-             fontsize=11.5, fontweight="bold")
+ax.set_title("No adapted operating point reaches the usable region", fontsize=12.5, fontweight="bold")
 ax.grid(alpha=0.3)
 plt.tight_layout()
 plt.savefig("results/figures/fig4_operating_point.png", dpi=200)

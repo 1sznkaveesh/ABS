@@ -1,4 +1,4 @@
-# PROFESSOR_60SEC_PITCH.md
+# Sixty-second summary
 
 *Read this aloud, naturally. It should sound like you are telling your professor what your project is about, not reading a paper.*
 

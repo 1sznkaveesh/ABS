@@ -52,5 +52,5 @@ Purpose: be honest with yourself before the professor meeting. Do not hide AI as
 6. What "smoke scale" means for the claim (420 s depth vs the paper's full-length evaluation) — and what it does NOT allow you to claim.
 7. The exact content of the two limitations you must state unprompted: (a) one task / one shift type / two base policies; (b) paper-scale adaptation never run.
 8. Why the project makes no method claim and why the characterization is still a defensible contribution.
-9. The answer to "is this just the deadly triad?" (Q11 in PROFESSOR_QA.md) — acknowledge the class, defend the instance.
+9. The answer to "is this just the deadly triad?" (Q11 in ../summary/QA.md) — acknowledge the class, defend the instance.
 10. The single sentence you must be able to say without notes: *"Online adaptation of a recovery-switching value creates a reproducible safety–utility operating-point trade-off: far-goal safety is bought, but the tested operating points either miss everyday dangers or make the robot unusably conservative."*

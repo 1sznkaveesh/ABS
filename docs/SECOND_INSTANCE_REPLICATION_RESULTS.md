@@ -1,5 +1,12 @@
 # SECOND_INSTANCE_REPLICATION_RESULTS.md
 
+> **Note added December 2026.** On the seed-1 policy the *frozen* value already had a far-goal
+> false-safe rate of 0.048%, lower than the adapted head's 0.088%
+> (`results/tables/seed1_final_false_safe.csv`). The seed-1 run therefore reproduces the
+> everyday penalty (0.102% → 0.619%), and the adapted head passes the absolute far-goal gate,
+> but it does not show a far-goal *improvement*. Read any statement below that "the far-goal
+> safety gain reproduces" with this in mind.
+
 **Date:** 2026-08-19
 **Spec:** docs/SECOND_INSTANCE_REPLICATION_SPEC.md (frozen 2026-08-18, user-approved)
 **Status:** COMPLETE — verdict computed from the predeclared gates; project closes as a single-instance case study.

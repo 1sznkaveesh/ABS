@@ -1,41 +1,37 @@
 cff-version: 1.2.0
-message: "Research archive. A mechanistic characterization study built on ABS (RSS 2024); this is a negative/mechanistic result, not a method claim."
-title: "The Safety--Utility Trade-off of Online Adaptation of a Recovery-Switching Value Function (ABS)"
+message: "If you use this work, please cite the original ABS paper and this repository."
+title: "Online Adaptation of a Learned Safety Value in Agile But Safe: A Characterization Study"
 type: software
 authors:
   - given-names: Kaveesh
-    family-names: ""
+    family-names: Chaudhari
+repository-code: "https://github.com/1sznkaveesh/ABS"
 date-released: "2026-08-19"
-license: CC-BY-NC-4.0
 keywords:
   - reinforcement learning
   - legged locomotion
-  - safety
-  - reach-avoid
-  - value function
+  - safe reinforcement learning
+  - reach-avoid value function
   - distribution shift
   - online adaptation
-  - mechanistic study
 references:
-  - type: article
-    title: "Agile But Safe: Learning Collision-Free High-Speed Driving"
+  - type: conference-paper
+    title: "Agile But Safe: Learning Collision-Free High-Speed Legged Locomotion"
     authors:
-      - family-names: "He"
-      - family-names: "Zhang"
-      - family-names: "Xiao"
-      - family-names: "Lin"
-      - family-names: "Fan"
-      - family-names: "Zhang"
-      - family-names: "Luo"
-      - family-names: "Zhao"
-      - family-names: "Feng"
+      - given-names: Tairan
+        family-names: He
+      - given-names: Chong
+        family-names: Zhang
+      - given-names: Wenli
+        family-names: Xiao
+      - given-names: Guanqi
+        family-names: He
+      - given-names: Changliu
+        family-names: Liu
+      - given-names: Guanya
+        family-names: Shi
+    collection-title: "Robotics: Science and Systems (RSS)"
     year: 2024
-    note: "RSS 2024; arXiv:2401.17583. Referenced base system reproduced in this archive."
-preferred-citation:
-  type: misc
-  title: "The Safety--Utility Trade-off of Online Adaptation of a Recovery-Switching Value Function (ABS)"
-  authors:
-    - given-names: Kaveesh
-      family-names: ""
-  year: 2026
-  note: "Single-instance case study; reproducibility, provenance, and failure pathway documented in this repository."
+    identifiers:
+      - type: other
+        value: "arXiv:2401.17583"

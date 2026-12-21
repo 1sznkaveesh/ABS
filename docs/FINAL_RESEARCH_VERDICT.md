@@ -1,5 +1,12 @@
 # FINAL_RESEARCH_VERDICT.md
 
+> **Note added December 2026.** On the seed-1 policy the *frozen* value already had a far-goal
+> false-safe rate of 0.048%, lower than the adapted head's 0.088%
+> (`results/tables/seed1_final_false_safe.csv`). The seed-1 run therefore reproduces the
+> everyday penalty (0.102% → 0.619%), and the adapted head passes the absolute far-goal gate,
+> but it does not show a far-goal *improvement*. Read any statement below that "the far-goal
+> safety gain reproduces" with this in mind.
+
 Date: 2026-08-19. Basis: the complete predeclared corpus (seed-0 experiments + seed-1 second-instance replication), as documented in the results docs and verified artifacts.
 
 ---
@@ -61,7 +68,7 @@ A complete, predeclared, mechanism-attributed characterization of a safety–uti
 
 ## Professor interest
 
-**Moderate.** A safety/learning-robotics professor will find the mechanism story and the operating-point trap interesting, and the two-instance replication is the right kind of evidence; the absence of a method and the smoke scale will cap enthusiasm. Expected questions are covered in `PROFESSOR_QA.md`.
+**Moderate.** A safety/learning-robotics professor will find the mechanism story and the operating-point trap interesting, and the two-instance replication is the right kind of evidence; the absence of a method and the smoke scale will cap enthusiasm. Expected questions are covered in `summary/QA.md`.
 
 ## Current publishability
 
