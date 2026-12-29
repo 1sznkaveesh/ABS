@@ -94,7 +94,9 @@ arrives as often as original ABS, read off straight lines between neighbouring l
 - It beats a tuned Kalman tracker by 8.1 points there, with all three walking policies. That says little, because the
   tracker is then worse than a network without memory.
 - Among standing obstacles nothing is lost. At the alarm level of 2%, 86.7% arrive and 2.0% collide, against 76.1 and 3.9 for
-  the original. At that level 27.1% collide among walking ones.
+  the original.
+- At that same fixed level, 65.8% arrive and 27.1% collide among walking obstacles, against 54.0 and 38.0 for the original.
+  With wrong and late rays it is 58.0 and 36.6, against 49.8 and 43.7.
 - Of the original's 38.0 points, 15.9 are hits from outside the 90 degrees that the rays cover, where at best the memory
   of an earlier sighting could help. 9.1 hit a robot that already stands at its goal; the two overlap.
 
