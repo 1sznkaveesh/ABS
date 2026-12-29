@@ -1,0 +1,37 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite the original ABS paper and this repository."
+title: "Agile But Safe: can the safety switch keep learning?"
+type: software
+authors:
+  - given-names: Kaveesh
+    family-names: Chaudhari
+repository-code: "https://github.com/1sznkaveesh/ABS"
+date-released: "2026-08-19"
+keywords:
+  - reinforcement learning
+  - legged locomotion
+  - safe reinforcement learning
+  - reach-avoid value function
+  - distribution shift
+  - online adaptation
+references:
+  - type: conference-paper
+    title: "Agile But Safe: Learning Collision-Free High-Speed Legged Locomotion"
+    authors:
+      - given-names: Tairan
+        family-names: He
+      - given-names: Chong
+        family-names: Zhang
+      - given-names: Wenli
+        family-names: Xiao
+      - given-names: Guanqi
+        family-names: He
+      - given-names: Changliu
+        family-names: Liu
+      - given-names: Guanya
+        family-names: Shi
+    collection-title: "Robotics: Science and Systems (RSS)"
+    year: 2024
+    identifiers:
+      - type: other
+        value: "arXiv:2401.17583"
