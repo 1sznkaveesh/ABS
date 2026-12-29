@@ -1,0 +1,89 @@
+{
+ "passed": false,
+ "judged_on": "each",
+ "marks": {
+  "fall_rate": [
+   "at most",
+   0.0226
+  ],
+  "speed_error": [
+   "at most",
+   0.102
+  ],
+  "yaw_error": [
+   "at most",
+   0.36
+  ]
+ },
+ "average": {
+  "eval_seed": 32,
+  "robots": 1000,
+  "went_through_ground": 0,
+  "episodes": 10000,
+  "falls": 186.0,
+  "fall_rate": 0.0186,
+  "speed_error": 0.10363700489203134,
+  "yaw_error": 0.4231666127840678,
+  "seconds": 52.44444444444444
+ },
+ "policies": {
+  "official": {
+   "eval_seed": 32,
+   "robots": 1000,
+   "went_through_ground": 0,
+   "episodes": 10000,
+   "falls": 119.66666666666667,
+   "fall_rate": 0.011966666666666667,
+   "speed_error": 0.09248828142881393,
+   "yaw_error": 0.32710354526837665,
+   "seconds": 45.333333333333336,
+   "meets_marks": true,
+   "files": {}
+  },
+  "seed0": {
+   "eval_seed": 32,
+   "robots": 1000,
+   "went_through_ground": 0,
+   "episodes": 10000,
+   "falls": 171.66666666666666,
+   "fall_rate": 0.017166666666666667,
+   "speed_error": 0.09960230191548665,
+   "yaw_error": 0.39514849583307904,
+   "seconds": 53.333333333333336,
+   "meets_marks": false,
+   "files": {
+    "official/training/legged_gym/logs/go1_rec_rough/12_26_02-54-58_rec_seed0/model_1000.pt": "32f47ec09aa727a74365d91f8753bb89d98bc1a73e88b14b6efc7e5253b1a0b5"
+   }
+  },
+  "seed1": {
+   "eval_seed": 32,
+   "robots": 1000,
+   "went_through_ground": 0,
+   "episodes": 10000,
+   "falls": 189.66666666666666,
+   "fall_rate": 0.018966666666666666,
+   "speed_error": 0.10664455344279607,
+   "yaw_error": 0.3894951045513153,
+   "seconds": 52.666666666666664,
+   "meets_marks": false,
+   "files": {
+    "official/training/legged_gym/logs/go1_rec_rough/12_26_03-43-12_rec_seed1/model_1000.pt": "11449f10c3f4e7526f456b47273c54c59f39f84f54431644e4328f9ae213f15b"
+   }
+  },
+  "seed2": {
+   "eval_seed": 32,
+   "robots": 1000,
+   "went_through_ground": 0,
+   "episodes": 10000,
+   "falls": 196.66666666666666,
+   "fall_rate": 0.019666666666666666,
+   "speed_error": 0.10466415931781133,
+   "yaw_error": 0.484856237967809,
+   "seconds": 51.333333333333336,
+   "meets_marks": false,
+   "files": {
+    "official/training/legged_gym/logs/go1_rec_rough/12_26_04-32-28_rec_seed2/model_1000.pt": "bcec7714d5e87b8cc27c5817927782f9784f291dd8c552cedce6d428c8056278"
+   }
+  }
+ }
+}

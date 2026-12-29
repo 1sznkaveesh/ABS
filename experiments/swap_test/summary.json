@@ -1,0 +1,50 @@
+{
+ "memory, whole system": {
+  "arrives": [
+   57.7,
+   57.8,
+   57.9
+  ],
+  "collides": [
+   31.9,
+   29.9,
+   29.0
+  ]
+ },
+ "alarm of truth, search of memory": {
+  "arrives": [
+   65.6,
+   66.9,
+   65.8
+  ],
+  "collides": [
+   21.6,
+   22.9,
+   21.5
+  ]
+ },
+ "alarm of memory, search of truth": {
+  "arrives": [
+   58.7,
+   61.0,
+   57.8
+  ],
+  "collides": [
+   33.0,
+   30.0,
+   29.5
+  ]
+ },
+ "truth, whole system": {
+  "arrives": [
+   68.1,
+   66.8,
+   67.6
+  ],
+  "collides": [
+   21.7,
+   24.4,
+   21.6
+  ]
+ }
+}

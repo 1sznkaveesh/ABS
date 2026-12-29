@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# Stand-in for the training programs: notes the call and writes the file the real one would write. FAIL: words that make a call fail. KILLED: safety training stops halfway.
+echo "${EVAL_SEED:--} $*" >> "$CALLS"
+[ -n "${FAIL:-}" ] && [[ "$*" == *$FAIL* ]] && exit 1
+L=$ABS_ROOT/official/training/legged_gym/logs
+value(){ sed -E "s/.*--$1=([^ ]+).*/\1/" <<< "$ARGS"; }; ARGS="$*"
+case "$*" in
+  *trainRA*) f=$L/go1_pos_rough/exported/RA/$(value load_run)model_$(value checkpoint)_ra.pt; [ -e "$f" ] && exit 1      # the real one asks a question here
+             touch "$f"; [ -z "${KILLED:-}" ];;                                                                       # it saves long before it ends
+  *record_episodes.py*) touch "$RECORD_TO";;
+  *timeouts.py*) ;;
+  *play.py*) mkdir -p "$L/go1_rec_rough/exported/policies"; touch "$L/go1_rec_rough/exported/policies/$(value load_run)model_1000.pt";;
+  *) n=$(value max_iterations); [[ "$*" == *--resume* ]] && n=$((n + $(value checkpoint))); d=$L/$(value task)/now_$(value run_name); mkdir -p "$d"; touch "$d/model_$n.pt";;
+esac

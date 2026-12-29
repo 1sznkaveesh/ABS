@@ -1,0 +1,70 @@
+{
+ "passed": false,
+ "judged_on": "average",
+ "marks": {
+  "success": [
+   "at least",
+   74.7
+  ],
+  "collision": [
+   "at most",
+   8.6
+  ]
+ },
+ "average": {
+  "episodes": 10117.666666666666,
+  "collision": 13.696011764612873,
+  "success": 70.56794116503272,
+  "timeout": 15.73604707035441,
+  "speed": 2.1555555555555554,
+  "peak_speed": 3.694444444444444,
+  "recovery_used": 64.33
+ },
+ "policies": {
+  "seed3": {
+   "episodes": 10296.0,
+   "collision": 8.5181929232765,
+   "success": 78.13313703321964,
+   "timeout": 13.348670043503859,
+   "speed": 2.1066666666666665,
+   "peak_speed": 3.69,
+   "recovery_used": 60.71333333333333,
+   "meets_marks": true,
+   "files": {
+    "official/training/legged_gym/logs/go1_pos_rough/12_26_10-15-04_agile10k_seed3/model_10000.pt": "3c9fa2a5fdf68e882d2e500340ae62f504c40c019ac7089aca2901d1216ab0b6",
+    "official/training/legged_gym/logs/go1_rec_rough/exported/policies/12_26_02-54-58_rec_seed0model_1000.pt": "7e97ccc3d3f6971adfdef4e74299db0e22190613bd9126d31c33a553782213a0",
+    "official/training/legged_gym/logs/go1_pos_rough/exported/RA/12_26_10-15-04_agile10k_seed3model_10000_ra.pt": "0bdd5720ab1cbf885f913f6637e182067f54fe189733bd0a2a1479cdb97b626e"
+   }
+  },
+  "seed4": {
+   "episodes": 10000.666666666666,
+   "collision": 12.839174165166966,
+   "success": 69.29204225821502,
+   "timeout": 17.86878357661801,
+   "speed": 2.0733333333333333,
+   "peak_speed": 3.63,
+   "recovery_used": 67.65666666666667,
+   "meets_marks": false,
+   "files": {
+    "official/training/legged_gym/logs/go1_pos_rough/12_26_14-14-10_agile10k_seed4/model_10000.pt": "48070d5586d7bf25f6ba6e57ad998fe2aa83270e0fb90406879e39c096edbac2",
+    "official/training/legged_gym/logs/go1_rec_rough/exported/policies/12_26_03-43-12_rec_seed1model_1000.pt": "0c18d40481ba3690dc05b18fba9b67b531f0f7ee16de01b524740fde6adb1592",
+    "official/training/legged_gym/logs/go1_pos_rough/exported/RA/12_26_14-14-10_agile10k_seed4model_10000_ra.pt": "0900e3633079408f0047d3b6cce3743edde7d254792f57d9b0f549569b36184b"
+   }
+  },
+  "seed5": {
+   "episodes": 10056.333333333334,
+   "collision": 19.73066820539515,
+   "success": 64.27864420366349,
+   "timeout": 15.99068759094136,
+   "speed": 2.2866666666666666,
+   "peak_speed": 3.763333333333333,
+   "recovery_used": 64.62,
+   "meets_marks": false,
+   "files": {
+    "official/training/legged_gym/logs/go1_pos_rough/12_26_18-10-12_agile10k_seed5/model_10000.pt": "586470c69171e6f3668e829ccb0735362121d5ddfb368c839888febc96dd8bcc",
+    "official/training/legged_gym/logs/go1_rec_rough/exported/policies/12_26_04-32-28_rec_seed2model_1000.pt": "43fd9f5b81626fc386acf7b38dd5ce29c461d18be05030165683bf08640c60f6",
+    "official/training/legged_gym/logs/go1_pos_rough/exported/RA/12_26_18-10-12_agile10k_seed5model_10000_ra.pt": "c2d4cb627f073ca353cd92bf30c8502ce0b54a40cad2273bc0634808f6d07d66"
+   }
+  }
+ }
+}

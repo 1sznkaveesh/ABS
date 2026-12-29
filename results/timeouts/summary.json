@@ -1,0 +1,101 @@
+{
+ "seed3": {
+  "episodes": 10059,
+  "timeouts_by_kind": {
+   "stuck, switching": 92.07994078460399,
+   "stuck, recovery": 0.0,
+   "stuck, walking": 1.702442635085122,
+   "still approaching": 3.84900074019245,
+   "moving elsewhere": 2.368615840118431
+  },
+  "outcomes": {
+   "collision": {
+    "share": 3.837359578486927,
+    "time_in_recovery": 21.198181813422128,
+    "times_entered_recovery": 5.0,
+    "final_distance": 1.6304544748268635,
+    "closest_distance": 1.6264550458989506
+   },
+   "reach": {
+    "share": 82.73188189680883,
+    "time_in_recovery": 3.502781005627193,
+    "times_entered_recovery": 1.0,
+    "final_distance": 0.11901035507654928,
+    "closest_distance": 0.07283104393275014
+   },
+   "timeout": {
+    "share": 13.430758524704245,
+    "time_in_recovery": 45.32161272220332,
+    "times_entered_recovery": 52.0,
+    "final_distance": 4.24117890200285,
+    "closest_distance": 4.083148894556124
+   }
+  }
+ },
+ "seed4": {
+  "episodes": 10035,
+  "timeouts_by_kind": {
+   "stuck, switching": 88.83844116534242,
+   "stuck, recovery": 0.07567158531971245,
+   "stuck, walking": 1.1350737797956867,
+   "still approaching": 4.275444570563753,
+   "moving elsewhere": 5.675368898978434
+  },
+  "outcomes": {
+   "collision": {
+    "share": 2.8400597907324365,
+    "time_in_recovery": 22.09576142775875,
+    "times_entered_recovery": 3.0,
+    "final_distance": 1.6250836277497154,
+    "closest_distance": 1.6180162011173582
+   },
+   "reach": {
+    "share": 70.8221225710015,
+    "time_in_recovery": 3.58824908066457,
+    "times_entered_recovery": 1.0,
+    "final_distance": 0.10125925684229091,
+    "closest_distance": 0.08211186965978312
+   },
+   "timeout": {
+    "share": 26.33781763826607,
+    "time_in_recovery": 47.40936052642365,
+    "times_entered_recovery": 49.0,
+    "final_distance": 4.392244529014618,
+    "closest_distance": 4.126614374374925
+   }
+  }
+ },
+ "seed5": {
+  "episodes": 10099,
+  "timeouts_by_kind": {
+   "stuck, switching": 82.02687569988802,
+   "stuck, recovery": 0.503919372900336,
+   "stuck, walking": 4.087346024636059,
+   "still approaching": 5.93505039193729,
+   "moving elsewhere": 7.446808510638298
+  },
+  "outcomes": {
+   "collision": {
+    "share": 4.941083275571839,
+    "time_in_recovery": 21.132645275309343,
+    "times_entered_recovery": 4.0,
+    "final_distance": 1.6208882029185336,
+    "closest_distance": 1.612983583786562
+   },
+   "reach": {
+    "share": 77.37399742548767,
+    "time_in_recovery": 2.986351884481733,
+    "times_entered_recovery": 1.0,
+    "final_distance": 0.0879654669016525,
+    "closest_distance": 0.07174496002584907
+   },
+   "timeout": {
+    "share": 17.68491929894049,
+    "time_in_recovery": 44.21503895227002,
+    "times_entered_recovery": 44.0,
+    "final_distance": 4.237810253405955,
+    "closest_distance": 4.032905695747054
+   }
+  }
+ }
+}

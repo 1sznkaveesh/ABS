@@ -1,86 +1,172 @@
-# Agile But Safe: can the safety switch keep learning?
+# Agile But Safe: reproduction and moving obstacles
 
-My first approach to [Agile But Safe](https://agile-but-safe.github.io) (ABS, He et al., RSS 2024,
-[arXiv:2401.17583](https://arxiv.org/abs/2401.17583)), from August 2026. The latest version, a full reproduction and moving
-obstacles, is on [`main`](https://github.com/1sznkaveesh/ABS). The
-[project page](https://1sznkaveesh.github.io/projects/abs.html) tells the whole story.
+A reproduction in simulation of [Agile But Safe](https://agile-but-safe.github.io) (ABS, He et al., RSS 2024,
+[arXiv:2401.17583](https://arxiv.org/abs/2401.17583)), and a study of what happens to it when obstacles move.
 
-ABS lets a Unitree Go1 sprint through obstacles. A small **safety network** watches the run and hands control to a careful
-**recovery policy** when it expects a crash. It learned from goals 6 to 7.5 m away. The question: when goals lie farther
-away, 9 to 11 m, can the network keep learning from the robot's own runs?
+ABS lets a Unitree Go1 sprint through a field of obstacles. A fast **walking policy** heads for the goal.
+A small **safety network** watches the robot's speed, the goal and 11 distance rays. When it expects a crash, a
+**recovery policy** takes over until the danger is gone.
 
-**Answer: not safely in this way.** Retraining made the network less careful in the runs it was built for, with both walking
-policies I tested.
+The [project page](https://1sznkaveesh.github.io/projects/abs.html) tells the story with videos: what I tried first, what was
+wrong with it, and this version.
 
-## Results
+![Original ABS seen from above: it arrives, gets stuck, and is hit by walking obstacles](figures/original_abs.gif)
 
-Simulation, 1,000 robots, three evaluation seeds that played no part in training or fitting. All numbers are percent of runs.
+*The first run of each kind with walking policy 3, drawn from recorded paths. The shaded area is what the 11 rays cover.*
 
-| Walking policy | Goals | Network | Arrives | Crashes | Crashes without warning |
-|---|---|---|---:|---:|---:|
-| 1 | normal | original | 79.3 | **5.1** | 0.06 |
-| | | retrained | 82.7 | **7.2** | 0.40 |
-| | far | original | 50.9 | 2.0 | 0.97 |
-| | | retrained | 62.0 | 1.4 | 0.01 |
-| 2 | normal | original | 77.4 | **10.3** | 0.10 |
-| | | retrained | 79.7 | **15.1** | 0.62 |
-| | far | original | 71.4 | 2.4 | 0.05 |
-| | | retrained | 77.8 | 5.1 | 0.09 |
+## Results in short
 
-*Without warning* means that the recovery policy never took over during the run.
+1. **The full system is reproduced** with the official code: 76.7% arrivals and 4.5% collisions (paper: 79.1 and 5.7).
+2. **Most failures are robots that get stuck**, not crashes. Remembering what the rays have seen and planning a way around
+   it raises arrivals from 76.1% to 94.7%.
+3. **When a quarter of the obstacles walks, collisions rise from 3.9% to 38.0%.** The safety network cannot see motion and
+   warns too late.
+4. **Estimating the obstacles' speeds from past rays cuts this to 20.6%.** Of these 17.4 points, 7.0 come from
+   retraining among walking obstacles alone and 10.4 from the estimate.
+5. **The estimate need not be explicit.** With wrong and late rays, a recurrent network that learned to imitate the one
+   with true speeds does just as well (28.4% each). This is where the study stopped.
 
-- **Normal goals get worse with both policies.** More robots arrive, but more crash.
-- **Far goals get better with policy 1 only.** The original network of policy 2 had no problem there to repair.
-- **Recovery hides the lesson.** While it catches the robot, almost no crash is left to learn from. Data from runs with
-  recovery made policy 1 crash in 14.5% of the normal runs, data from runs without it in 7.2%.
-- **No repair met all limits.** Set beforehand, they were at most 0.20% (normal) and 0.10% (far) crashes without warning, and at
-  least 77% and 55% arrivals. Better data, staying closer to the original network, a new threshold and a recovery that stays on
-  each miss at least one of them.
+## 1. Reproduction
 
-[`results/results.csv`](results/results.csv) has every version that was tested, with all runs of the three seeds together.
+Official code (commit `9b95329`), three walking policies (training seeds 3, 4, 5; 1,280 robots; 10,000 iterations), three
+evaluation seeds with at least 10,000 episodes each. The marks come from the paper's numbers and spreads. They, and the
+choice of the last checkpoint, were fixed before these policies were trained to 10,000 iterations.
 
-## Method
+| | Arrivals, % | Collisions, % | Out of time, % | Mark | |
+|---|---:|---:|---:|---|---|
+| **Full system** | **76.7** | **4.5** | 18.7 | ≥ 74.7 and ≤ 8.6 | met |
+| Paper | 79.1 ± 4.4 | 5.7 ± 2.9 | 15.2 | | |
+| **Walking policy alone** | **71.8** | **26.9** | 1.3 | ≥ 73.1 and ≤ 25.6 | narrowly missed |
+| The same after 4,000 iterations | 73.9 | 24.1 | 1.9 | | |
+| Paper | 77.3 ± 4.2 | 21.7 ± 3.9 | 1.0 | | |
 
-Only the last layer of the safety network learns (65 numbers). Half of each batch comes from new runs to far goals, the other
-half from 2 million stored steps of normal runs. The recovery policy is switched off in both. There are three rounds of 45,000
-steps, and the target is the one of the official code.
+The average decides. Policy 4 misses the mark for arrivals on its own (70.9%). Three things to know about these numbers:
 
-| Script | What it does |
+- **Recovery policy.** The full system uses the authors' released one, as their test program does. My own three fall rarely
+  enough, but turn less precisely than the released policy allows for; with them the system reaches 70.6% arrivals and
+  13.7% collisions.
+- **Checkpoints matter.** The same walking policy moves by 5 to 12 points within 400 iterations, and 10,000 happened to be a
+  low point for all three.
+- **The two rows are not like for like.** The official program gives the full system more time and shows it slightly larger
+  obstacles. With equal settings the walking policy alone arrives about as often (75.7% against 76.4%). What the safety part
+  does is cut collisions, from 22.9% to 6.5%.
+
+## 2. Robots that get stuck
+
+Of all failures of the full system, 80% are robots that run out of time, and in 82 to 92% of those cases the robot stands
+in one place while walking and recovery take turns. The switching is a symptom: robots that must hold the recovery policy for
+a second switch less and arrive even less often. They do not find a way. [`experiments/error_test`](experiments/error_test)
+gives stuck robots a temporary goal on a way around the obstacles. 3,000 maps for each walking policy:
+
+| | Nothing goes wrong: arrivals / collisions, % | Drift, wrong and late rays: arrivals / collisions, % |
+|---|---:|---:|
+| Original ABS | 76.1 / 3.9 | 72.8 / 10.0 |
+| Random temporary goal | 83.7 / 9.9 | 76.3 / 17.0 |
+| Way planned on a map of what the rays have seen | **94.7** / 4.4 | 84.6 / 10.4 |
+| The same, but only close hits are believed | 93.7 / 5.0 | **87.9** / 10.7 |
+| Way planned with all obstacles known | 95.2 / 3.8 | 88.3 / 10.1 |
+
+The open field flatters the planners: about half of the rescued robots walk around the outside of the obstacles. If the
+way has to stay inside the field, 92.8% arrive. With large errors (drift of 11%, rays 28% off with a third of the obstacles
+missed) they gain almost nothing. The ABS paper itself names memory as a possible remedy, and such planners are known, so I did
+not take this further.
+
+## 3. Obstacles that move
+
+A quarter of the obstacles walks straight ahead at 1.34 m/s, the measured speed of people, and never gives way. Original
+ABS then collides in 38.0% of the runs.
+
+**Why.** Twelve safety networks learned from the same steps and differ only in what they see and how they learn
+([`safety_test`](experiments/safety_test)). What they see matters most: with the true speeds as input, collisions fall to
+22.6% at the original threshold; the best network without them stays at 30.7%. [`swap_test`](experiments/swap_test)
+exchanges only the alarm, or only the evasive search, between the network with true speeds and one with plain memory. The
+alarm accounts for the whole difference between the two.
+
+**What helps.** [`memory_test`](experiments/memory_test) and [`rival_test`](experiments/rival_test) compare ways to get
+motion out of past rays. Each system drives at several alarm levels. The score is the fewest collisions at which it still
+arrives as often as original ABS, read off straight lines between neighbouring levels:
+
+![Collisions of each system with exact rays and with wrong and late rays](figures/moving_obstacles.png)
+
+- Against a recurrent network that learned to imitate the one with true speeds, and the speeds as a second output, the
+  learned estimate gains 0.0 points with wrong and late rays (1.9, −1.1, −0.7). The mark, set beforehand, was 3 points on
+  average and a gain with every policy: **missed**.
+- It beats a tuned Kalman tracker by 8.1 points there, with all three walking policies. That says little, because the
+  tracker is then worse than a network without memory.
+- Among standing obstacles nothing is lost. At the alarm level of 2%, 86.7% arrive and 2.0% collide, against 76.1 and 3.9 for
+  the original. At that level 27.1% collide among walking ones.
+- Of the original's 38.0 points, 15.9 are hits from outside the 90 degrees that the rays cover, where at best the memory
+  of an earlier sighting could help. 9.1 hit a robot that already stands at its goal; the two overlap.
+
+## Where it stopped, and why
+
+Memory trained with privileged information is an established recipe
+([RMA](https://arxiv.org/abs/2107.04034); for the ABS safety network, [BAS](https://arxiv.org/abs/2501.04276)). Once it matched the
+explicit speed estimate, there was no new method left to claim. With wrong and late rays about 10 points still separate both
+from a network that is given the true speeds. That gap is open.
+
+**Limits.** Simulation only, one robot model, one walking speed for obstacles, three walking policies, one training run
+for each network, and the maps used during development. Nothing here was tested on hardware.
+
+## Code
+
+| Folder | What is in it |
 |---|---|
-| `record.py` | Drives with the original system and records what the safety network sees and says |
-| `build_data.py`, `build_better_data.py` | Pick the stored steps, as recorded or with crashes added |
-| `retrain.py` | Trains the last layer, also with a target tied to the original network |
-| `fit_threshold.py`, `fit_threshold_retrained.py` | Fit a new switching threshold |
-| `evaluate.py`, `evaluate_rule.py` | Test a network, also with other switching rules |
-| `compare_data.py`, `compare_targets.py`, `judge_policy2.py` | Compute the results |
-| `run_policy2.sh` | Every step for walking policy 2, in order |
+| [`scripts/`](scripts) | Training and testing of ABS with the unchanged official code |
+| [`results/`](results) | Summaries of the reproduction tests |
+| [`experiments/error_test`](experiments/error_test) | Sensor errors, moving obstacles, and planners for stuck robots |
+| [`experiments/safety_test`](experiments/safety_test) | Safety networks that differ in what they see and how they learn |
+| [`experiments/swap_test`](experiments/swap_test) | Alarm of one network, evasive search of another |
+| [`experiments/memory_test`](experiments/memory_test) | Networks that use the past: danger directly, or estimated speeds |
+| [`experiments/rival_test`](experiments/rival_test) | The last comparison: speed estimate, Kalman tracker, memory that learns the danger directly |
 
-The scripts run the [official code](https://github.com/LeCAR-Lab/ABS) (commit `9b95329`) and change it only in memory. They
-expect it as `repo/` in the folder `ABS_ROOT`, and a folder `/tmp/abs`. They were renamed and tidied after the study, which
-changed nothing they compute. [`networks/`](networks) holds the safety networks of both policies before and after retraining.
+Each experiment has a `run.sh` that runs it and writes its numbers as JSON files. `figures/moving_obstacles.py` draws the
+figure above. Recordings and trained networks are too large for the repository.
 
-Short names in the code: `RA` is the safety network, `IID` are normal goals and `S5` far ones. `A` is the original network,
-`Coff` or `O/O` the retrained one, `Ctau` the retrained one with a new threshold, `SPCER` the better data, `CTRL` the walking
-policy alone.
+**Setup.** Python 3.8 with PyTorch, SciPy, Matplotlib and TensorBoard, `ffmpeg`, an NVIDIA GPU with 8 GB,
+[Isaac Gym Preview 4](https://developer.nvidia.com/isaac-gym) unpacked as `isaacgym/` and the [official ABS code](https://github.com/LeCAR-Lab/ABS) at commit `9b95329` as `official/`. Then:
 
-## Mistakes in the code
+```bash
+export ABS_ENV=/path/to/conda/env
+source scripts/env.sh
+scripts/install_packages.sh
 
-I found two when I went through it again. The numbers above are what the code really computed.
+scripts/train.sh walking 3 4 5         # 4,000 iterations
+scripts/train.sh longer 3 4 5          # continued to 10,000
+scripts/train.sh recovery 0 1 2
+scripts/train.sh safety 3 4 5
+python scripts/abs_test.py system      # or walking, walking_4000, recovery, system_ours
+scripts/record.sh                      # what happens to robots that run out of time
 
-- A penalty was meant to hold the last layer near the original one. It was computed and logged, but never added to the loss.
-  Two runs that differ only in its strength are therefore repeats. They crashed in 14.5 and 14.8% of the normal runs.
-- The new threshold of policy 1 was fitted on runs with recovery, the one of policy 2 on runs without it. So the two thresholds
-  can't be compared.
+experiments/error_test/run.sh none still moving
+for step in train judge drive equal still; do experiments/safety_test/run.sh $step; done
+for step in collect learn drive "still 2"; do experiments/memory_test/run.sh $step; done
+experiments/rival_test/run.sh
+experiments/swap_test/run.sh
+```
 
-## Limits
+Tests: in the folder of a `test_*.py` file, `python -m unittest test_NAME`, one file at a time.
 
-- Simulation only, two walking policies, one retraining run for each, one kind of change (farther goals).
-- The walking policies had 3,000 and 2,000 of the 4,000 training iterations of the official code.
-- The walking policies and the recordings no longer exist. The scripts show what was done, but the exact numbers cannot be
-  computed again.
-- Two side tests in the table, with crashes added to the steps with recovery and with matched goal distances, used a script that
-  is not kept here.
-- Other ways to retrain, such as the whole network or far more data, were not tested.
+The limits in the JSON files belong to the networks trained here. After training new ones, run the steps in this order, because
+each step writes the limits that the next one uses.
 
-ABS is the work of its authors and licensed under CC BY-NC 4.0. Apart from the few lines that the scripts replace, their code
-is not included here.
+## First approach
+
+Before this, in August 2026, I tried to let the safety network keep learning from the robot's own runs when goals are farther
+away than in its training. With both walking policies I used then, retraining raised the collisions at normal distances (5.1 →
+7.2% and 10.3 → 15.1%). It repaired far goals with one policy only, and the other had no failure to repair. The code and the
+results are on the branch [`research-final`](https://github.com/1sznkaveesh/ABS/tree/research-final).
+
+## Credit
+
+ABS is the work of Tairan He, Chong Zhang, Wenli Xiao, Guanqi He, Changliu Liu and Guanya Shi. Their code is licensed under
+CC BY-NC 4.0 and is not included here.
+
+```bibtex
+@inproceedings{he2024agile,
+  title     = {Agile But Safe: Learning Collision-Free High-Speed Legged Locomotion},
+  author    = {He, Tairan and Zhang, Chong and Xiao, Wenli and He, Guanqi and Liu, Changliu and Shi, Guanya},
+  booktitle = {Robotics: Science and Systems (RSS)},
+  year      = {2024}
+}
+```

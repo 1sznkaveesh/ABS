@@ -1,2 +1,14 @@
-__pycache__/
+# Only code, summaries and figures are kept here
+/isaacgym/
+/official/
+/logs/
+/results/**
+!/results/*/
+!/results/*/summary.json
+*.npz
+*.npy
+*.pt
+*.done
+*_graphs/
 *.log
+__pycache__/

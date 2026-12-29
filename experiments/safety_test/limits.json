@@ -1,0 +1,50 @@
+{
+ "3": {
+  "now step SGD": -0.1748046875,
+  "now step Adam": -0.09783935546875,
+  "now whole SGD": -0.271240234375,
+  "now whole Adam": -0.253173828125,
+  "past step SGD": -0.1715087890625,
+  "past step Adam": -0.11163330078125,
+  "past whole SGD": -0.2440185546875,
+  "past whole Adam": -0.268798828125,
+  "truth step SGD": -0.2802734375,
+  "truth step Adam": -0.30078125,
+  "truth whole SGD": -0.277099609375,
+  "truth whole Adam": -0.3369140625,
+  "now official best": -0.195068359375,
+  "now original": -0.51318359375
+ },
+ "4": {
+  "now step SGD": -0.1495361328125,
+  "now step Adam": -0.07781982421875,
+  "now whole SGD": -0.250244140625,
+  "now whole Adam": -0.2337646484375,
+  "past step SGD": -0.1474609375,
+  "past step Adam": -0.13134765625,
+  "past whole SGD": -0.2347412109375,
+  "past whole Adam": -0.2325439453125,
+  "truth step SGD": -0.246826171875,
+  "truth step Adam": -0.2685546875,
+  "truth whole SGD": -0.258544921875,
+  "truth whole Adam": -0.296142578125,
+  "now official best": -0.16943359375,
+  "now original": -0.441162109375
+ },
+ "5": {
+  "now step SGD": -0.206298828125,
+  "now step Adam": -0.145751953125,
+  "now whole SGD": -0.265625,
+  "now whole Adam": -0.2254638671875,
+  "past step SGD": -0.191162109375,
+  "past step Adam": -0.09918212890625,
+  "past whole SGD": -0.2459716796875,
+  "past whole Adam": -0.270263671875,
+  "truth step SGD": -0.277587890625,
+  "truth step Adam": -0.2763671875,
+  "truth whole SGD": -0.262451171875,
+  "truth whole Adam": -0.342529296875,
+  "now official best": -0.211669921875,
+  "now original": -0.548828125
+ }
+}
