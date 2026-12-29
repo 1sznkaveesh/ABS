@@ -1,4 +1,4 @@
-# Only code, summaries and figures are kept here
+# Only code, summaries, figures and four small networks are kept here
 /isaacgym/
 /official/
 /logs/
@@ -8,6 +8,7 @@
 *.npz
 *.npy
 *.pt
+!/first_attempt/networks/*.pt
 *.done
 *_graphs/
 *.log

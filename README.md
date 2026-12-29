@@ -121,9 +121,10 @@ for each network, and the maps used during development. Nothing here was tested 
 | [`experiments/swap_test`](experiments/swap_test) | Alarm of one network, evasive search of another |
 | [`experiments/memory_test`](experiments/memory_test) | Networks that use the past: danger directly, or estimated speeds |
 | [`experiments/rival_test`](experiments/rival_test) | The last comparison: speed estimate, Kalman tracker, memory that learns the danger directly |
+| [`first_attempt/`](first_attempt) | The study of August 2026, separate from everything above |
 
 Each experiment has a `run.sh` that runs it and writes its numbers as JSON files. `figures/moving_obstacles.py` draws the
-figure above. Recordings and trained networks are too large for the repository.
+figure above. The recordings and networks of the experiments are too large to keep here.
 
 **Setup.** Python 3.8 with PyTorch, SciPy, Matplotlib and TensorBoard, `ffmpeg`, an NVIDIA GPU with 8 GB,
 [Isaac Gym Preview 4](https://developer.nvidia.com/isaac-gym) unpacked as `isaacgym/` and the [official ABS code](https://github.com/LeCAR-Lab/ABS) at commit `9b95329` as `official/`. Then:
@@ -152,17 +153,17 @@ Tests: in the folder of a `test_*.py` file, `python -m unittest test_NAME`, one 
 The limits in the JSON files belong to the networks trained here. After training new ones, run the steps in this order, because
 each step writes the limits that the next one uses.
 
-## First approach
+## First attempt
 
 Before this, in August 2026, I tried to let the safety network keep learning from the robot's own runs when goals are farther
 away than in its training. With both walking policies I used then, retraining raised the collisions at normal distances (5.1 →
-7.2% and 10.3 → 15.1%). It repaired far goals with one policy only, and the other had no failure to repair. The code and the
-results are on the branch [`research-final`](https://github.com/1sznkaveesh/ABS/tree/research-final).
+7.2% and 10.3 → 15.1%). It repaired far goals with one policy only, and the other had no failure to repair. The code, the
+results and the mistakes I found in it are in [`first_attempt`](first_attempt).
 
 ## Credit
 
 ABS is the work of Tairan He, Chong Zhang, Wenli Xiao, Guanqi He, Changliu Liu and Guanya Shi. Their code is licensed under
-CC BY-NC 4.0 and is not included here.
+CC BY-NC 4.0 and is not included here, apart from a few lines quoted in the scripts of the first attempt.
 
 ```bibtex
 @inproceedings{he2024agile,
