@@ -54,8 +54,8 @@ The average decides. Policy 4 misses the mark for arrivals on its own (70.9%). T
 ## 2. Robots that get stuck
 
 Of all failures of the full system, 80% are robots that run out of time, and in 82 to 92% of those cases the robot stands
-in one place while walking and recovery take turns. The switching is a symptom: robots that must hold the recovery policy for
-a second switch less and arrive even less often. They do not find a way. [`experiments/error_test`](experiments/error_test)
+in one place while walking and recovery take turns. Making robots hold the recovery policy for at least a second ends the
+switching, but arrivals fall from 76.4 to 64.6%: they still do not find a way. [`experiments/error_test`](experiments/error_test)
 gives stuck robots a temporary goal on a way around the obstacles. 3,000 maps for each walking policy:
 
 | | Nothing goes wrong: arrivals / collisions, % | Drift, wrong and late rays: arrivals / collisions, % |
@@ -66,10 +66,10 @@ gives stuck robots a temporary goal on a way around the obstacles. 3,000 maps fo
 | The same, but only close hits are believed | 93.7 / 5.0 | **87.9** / 10.7 |
 | Way planned with all obstacles known | 95.2 / 3.8 | 88.3 / 10.1 |
 
-The open field flatters the planners: about half of the rescued robots walk around the outside of the obstacles. If the
-way has to stay inside the field, 92.8% arrive. With large errors (drift of 11%, rays 28% off with a third of the obstacles
-missed) they gain almost nothing. The ABS paper itself names memory as a possible remedy, and such planners are known, so I did
-not take this further.
+The open field flatters the planners: 44% of the rescued robots walk around the outside of the field. If the way has to
+stay inside it, 92.8% arrive. With large errors the planners gain almost nothing, and original ABS itself arrives in only
+12.3% (drift of 11%) or 33.9% of the runs (rays 28% off and 30% of the obstacles missed). The ABS paper itself names memory as
+a possible remedy, and such planners are known, so I did not take this further.
 
 ## 3. Obstacles that move
 
@@ -115,7 +115,7 @@ for each network, and the maps used during development. Nothing here was tested 
 | Folder | What is in it |
 |---|---|
 | [`scripts/`](scripts) | Training and testing of ABS with the unchanged official code |
-| [`results/`](results) | Summaries of the reproduction tests |
+| [`results/`](results) | The reproduction tests, and in [`side_checks`](results/side_checks) the numbers of smaller checks, whose scripts are not here |
 | [`experiments/error_test`](experiments/error_test) | Sensor errors, moving obstacles, and planners for stuck robots |
 | [`experiments/safety_test`](experiments/safety_test) | Safety networks that differ in what they see and how they learn |
 | [`experiments/swap_test`](experiments/swap_test) | Alarm of one network, evasive search of another |
@@ -124,7 +124,7 @@ for each network, and the maps used during development. Nothing here was tested 
 | [`first_attempt/`](first_attempt) | What I tried first, in August 2026, and its results |
 
 Each experiment has a `run.sh` that runs it and writes its numbers as JSON files. `figures/moving_obstacles.py` draws the
-figure above. The recordings and networks of the experiments are too large to keep here.
+figure above. The recordings and the trained networks are not included.
 
 **Setup.** Python 3.8 with PyTorch, SciPy, Matplotlib and TensorBoard, `ffmpeg`, an NVIDIA GPU with 8 GB,
 [Isaac Gym Preview 4](https://developer.nvidia.com/isaac-gym) unpacked as `isaacgym/` and the [official ABS code](https://github.com/LeCAR-Lab/ABS) at commit `9b95329` as `official/`. Then:
@@ -141,7 +141,7 @@ scripts/train.sh safety 3 4 5
 python scripts/abs_test.py system      # or walking, walking_4000, recovery, system_ours
 scripts/record.sh                      # what happens to robots that run out of time
 
-experiments/error_test/run.sh none still moving
+experiments/error_test/run.sh none still moving drift_high rays_high
 for step in train judge drive equal still; do experiments/safety_test/run.sh $step; done
 for step in collect learn drive "still 2"; do experiments/memory_test/run.sh $step; done
 experiments/rival_test/run.sh

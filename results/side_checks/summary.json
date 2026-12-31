@@ -1,0 +1,78 @@
+{
+ "about": "Smaller checks behind single sentences of the README. In % of the runs unless the name says otherwise. Lists are walking policies 3, 4 and 5.",
+ "9 s for every run, obstacles seen with their true radius of 0.4 m": {
+  "walking policy alone": {
+   "arrives": [76.4, 76.6, 74.0],
+   "collides": [22.1, 21.6, 25.0]
+  },
+  "original ABS": {
+   "arrives": [81.1, 71.7, 76.4],
+   "collides": [6.5, 4.8, 8.1]
+  }
+ },
+ "walking policy alone, by training iteration": {
+  "6800": {
+   "arrives": [75.9, 77.1, 73.3],
+   "collides": [22.9, 21.6, 25.1]
+  },
+  "7000": {
+   "arrives": [82.5, 79.0, 74.5],
+   "collides": [15.7, 19.7, 23.9]
+  },
+  "7200": {
+   "arrives": [86.9, 82.3, 81.7],
+   "collides": [11.1, 16.4, 15.4]
+  },
+  "9600": {
+   "arrives": [83.6, 77.9, 79.6],
+   "collides": [15.3, 20.8, 18.9]
+  },
+  "9800": {
+   "arrives": [79.2, 82.3, 81.9],
+   "collides": [19.3, 15.8, 16.6]
+  },
+  "10000": {
+   "arrives": [72.6, 74.0, 70.0],
+   "collides": [26.2, 24.5, 29.0]
+  }
+ },
+ "longer turns of the recovery policy": {
+  "original ABS": {
+   "arrives": [81.8, 70.9, 76.4],
+   "collides": [3.5, 2.8, 5.4],
+   "stuck": [13.2, 23.5, 15.4],
+   "out of time without being stuck": [1.5, 2.8, 2.8],
+   "times recovery takes over in the last 2 s of runs that end out of time, median": [13.0, 12.0, 10.0]
+  },
+  "recovery held for at least a second": {
+   "arrives": [65.5, 61.0, 67.4],
+   "collides": [6.8, 6.8, 6.5],
+   "stuck": [5.7, 5.9, 4.4],
+   "out of time without being stuck": [22.0, 26.3, 21.7],
+   "times recovery takes over in the last 2 s of runs that end out of time, median": [1.0, 1.0, 1.0]
+  }
+ },
+ "way planned from the obstacles seen, first version": {
+  "anywhere": {
+   "arrives": [94.5, 96.6, 93.8],
+   "collides": [4.1, 2.5, 5.6]
+  },
+  "only inside the field": {
+   "arrives": [93.0, 93.1, 92.3],
+   "collides": [4.4, 3.0, 5.0]
+  }
+ },
+ "way planned on a map of what the rays have seen, number of robots": {
+  "out of time with original ABS": [459, 784, 563],
+  "of these, at the goal with the planned way": [421, 731, 515],
+  "of these, more than 2.4 m to the side of their start on the way": [175, 339, 227]
+ },
+ "what original ABS hits when a quarter of the obstacles walk, average": {
+  "any obstacle": 38.0,
+  "a standing obstacle": 3.1,
+  "a walking obstacle": 34.9,
+  "a walking obstacle outside the view": 15.9,
+  "a walking obstacle, robot already at the goal": 9.1,
+  "a walking obstacle outside the view, robot already at the goal": 7.4
+ }
+}
