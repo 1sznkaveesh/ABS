@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# run.sh SET...: every system with these sets of errors, on 3,000 maps for each walking policy. Finished recordings are kept.
+# run.sh SET...: every system with these sets of errors, on 3,000 maps for each walking policy. What is finished is kept.
 source "$(dirname "$(realpath "$0")")/../common.sh"
 declare -A SETS=(
   [none]=$(errors 0 0 0 0 0.5 0 0 0)

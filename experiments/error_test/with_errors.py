@@ -15,10 +15,10 @@ from errors import Drift, Movers, Rays, turned
 from planner import AHEAD, Memory, Ways, clearance_known, line_free
 
 SECOND = 50  # steps
-BELIEVED = {
-    "memory": (6.0, 6.0),
-    "close": (2.5, 3.0),
-}  # metres up to which the ends and the passes of rays are believed: all of them, or as in the maps of ROS (costmap_2d) by default
+BELIEVED = {  # metres up to which the ends and the passes of rays are believed
+    "memory": (6.0, 6.0),  # all of them
+    "close": (2.5, 3.0),  # as in the maps of ROS (costmap_2d) by default
+}
 
 
 class Test:
@@ -49,10 +49,7 @@ class Test:
         self.past, self.recovery = torch.full((SECOND + 1, n, 2), torch.inf, device=device), torch.zeros(
             SECOND + 1, n, dtype=torch.bool, device=device
         )
-        self.first = {
-            k: torch.zeros(n, *size, device=device)
-            for k, size in {"believed": (2,), "heading_off": (), "closest": (), "time_guided": ()}.items()
-        }
+        self.first = {k: torch.zeros(n, *size, device=device) for k, size in {"believed": (2,), "closest": ()}.items()}
         self.now = {k: v.clone() for k, v in self.first.items()}
 
     def heard(self, network, inputs, value):
@@ -100,9 +97,7 @@ class Test:
         close = (places - true[:, None]).norm(dim=-1).amin(1)
         self.now = {
             "believed": at,
-            "heading_off": off,
             "closest": torch.where(new, close, torch.minimum(close, self.now["closest"])),
-            "time_guided": torch.where(new, 0.0, self.now["time_guided"]) + self.on * env.dt,
         }
         self.step += 1
 

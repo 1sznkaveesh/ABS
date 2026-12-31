@@ -31,7 +31,7 @@ class RecoveryScoreTest(unittest.TestCase):
     def test_errors_use_only_the_last_steps_and_only_survived_episodes(self):
         s = RecoveryScore(
             robots=2, episodes=1, tail=2
-        )  # robot 0 falls with an error of 9; robot 1 survives: 50, then 1 and 3; the step that ends it is already the next episode
+        )  # robot 0 falls with an error of 9; robot 1 survives: 50, then 1 and 3; its last step is the next episode
         self.feed(
             s,
             [

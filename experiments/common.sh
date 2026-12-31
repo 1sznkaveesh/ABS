@@ -10,15 +10,16 @@ lock_gpu
 say() { echo "$(date '+%F %T') $*"; }
 
 # errors DRIFT TURN NOISE MISSED SLOW DELAY SPEED MOVING: what goes wrong in a world, see error_test/errors.py.
-# Shares of the distance, radians a metre, log2, share of obstacles, seconds, steps, metres a second, share of obstacles.
+# Share of the distance, radians a metre, log2, share of obstacles, seconds, steps, metres a second, share of obstacles.
 errors() {
   printf '{"drift": %s, "turn": %s, "noise": %s, "missed": %s, "slow": %s, "delay": %s, "speed": %s, "moving": %s}' "$@"
 }
-CLEAR=$(errors 0 0 0 0 0.5 0 1.34 0.25)      # a quarter of the obstacles walks, exact rays
+CLEAR=$(errors 0 0 0 0 0.5 0 1.34 0.25)      # a quarter of the obstacles walk, exact rays
 NOISY=$(errors 0 0 0.18 0 0.5 3 1.34 0.25)   # the same, and the rays are wrong and late
 STILL=$(errors 0 0 0 0 0.5 0 1.34 0)         # obstacles could walk, but none does
 
-# simulate FILE PROGRAM [OPTION...]: the walking policy of seed $s in the simulator. FILE is what the program writes; if it is there, nothing runs.
+# simulate FILE PROGRAM [OPTION...]: the walking policy of seed $s in the simulator.
+# FILE is what the program writes; if it is there, nothing runs.
 simulate() {
   local file=$1 run
   shift

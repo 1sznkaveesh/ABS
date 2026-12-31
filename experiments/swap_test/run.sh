@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Does the alarm come too late, or does the evasive move fail? The alarm of one safety network with the search of another.
+# Does the alarm come too late, or does the evasive move fail? The alarm of one safety network, the search of another.
 source "$(dirname "$(realpath "$0")")/../common.sh"
 mkdir -p "$HERE/recordings"
 for s in 3 4 5; do

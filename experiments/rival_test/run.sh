@@ -10,7 +10,7 @@ written() { echo "$HERE/$1-$(file_name "$2")_seed$s"; }      # WORLD NETWORK: wh
 
 learn() {      # WORLD NETWORK
   for s in 3 4 5; do
-    export IN=$MEMORY/learn_seed$s JUDGE=$MEMORY/judge_seed$s TRUTH=$SAFETY/networks_seed$s.pt OUT=$(written "$1" "$2")
+    export IN=$MEMORY/learn_seed$s TRUTH=$SAFETY/networks_seed$s.pt OUT=$(written "$1" "$2")
     [ -e "$OUT.pt" ] || { say "$(basename "$OUT")"; python "$HERE/rivals.py" "$1" "$2"; }
   done
 }

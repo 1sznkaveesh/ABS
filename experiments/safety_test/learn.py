@@ -1,6 +1,6 @@
 """Train the safety networks of networks.py next to the official one, on the same steps of the official training
 program, which is not changed; or let the trained ones judge new runs in which nothing is learned.
-A quarter of the obstacles walks. Usage: learn.py train|judge and the options of the official program. EVAL_SEED
+A quarter of the obstacles walk. Usage: learn.py train|judge and the options of the official program. EVAL_SEED
 is the seed, OUT the beginning of the names of the files, STEPS the length.
 """
 
@@ -107,7 +107,8 @@ class Train(Step):
         self.graphs.close()
         torch.save(ours, self.out + ".pt")
         self.end(
-            f"largest difference between the official network and our copy of it: {off}; all networks finite: {finite}; the official program saved a best network: {os.path.exists(BEST)}"
+            f"largest difference between the official network and our copy of it: {off}; "
+            f"all networks finite: {finite}; the official program saved a best network: {os.path.exists(BEST)}"
         )
 
 

@@ -8,17 +8,17 @@ from speeds import ANGLES, BACK, MEASURED, MEETS, RADIUS, RAYS, STEP
 
 TRACKS = 12  # obstacles followed at the same time; there are 8
 SETTINGS = {
-    "gap": 0.4,
-    "gate": 0.6,
-    "jerky": 1.0,
-    "short": 0.01,
-    "far": 0.01,
-    "beside": 0.2,
-    "speed": 0.7,
-    "lost": 0.5,
-    "swing": 0.01,
-    "slow": 0.5,
-}  # metres between neighbouring rays on one obstacle; metres in which a track is found again; how fast speeds may change, m/s in a second; error of a ray: metres, and share of its length; metres to the side, for an obstacle that one ray meets; m/s, spread of the speeds of new obstacles; seconds until a track is given up; slow error of the distance: share of it, and seconds in which it changes
+    "gap": 0.4,  # metres between neighbouring rays on one obstacle
+    "gate": 0.6,  # metres in which a track is found again
+    "jerky": 1.0,  # how fast speeds may change, m/s in a second
+    "short": 0.01,  # error of a ray, metres
+    "far": 0.01,  # error of a ray, share of its length
+    "beside": 0.2,  # metres to the side, for an obstacle that one ray meets
+    "speed": 0.7,  # spread of the speeds of new obstacles, m/s
+    "lost": 0.5,  # seconds until a track is given up
+    "swing": 0.01,  # slow error of the distance, share of it
+    "slow": 0.5,  # seconds in which the slow error changes
+}
 
 
 def inverse(m):

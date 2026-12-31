@@ -83,7 +83,9 @@ def main():
     for rival in ("tracker", *MEMORIES):
         if "ours" in noisy and rival in noisy:
             print(
-                f"noisy world, mark against \"{rival}\" (3 points fewer collisions, fewer with every policy): {'met' if passes(noisy['ours'], noisy[rival]) else 'missed'}, {np.subtract(noisy[rival], noisy['ours']).round(1).tolist()}"
+                f'noisy world, mark against "{rival}" (3 points fewer collisions, fewer with every policy): '
+                f"{'met' if passes(noisy['ours'], noisy[rival]) else 'missed'}, "
+                f"{np.subtract(noisy[rival], noisy['ours']).round(1).tolist()}"
             )
     with open(f"{HERE}/verdict.json", "w") as file:
         json.dump(found, file, indent=1)

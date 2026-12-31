@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Install Isaac Gym and the official ABS packages in editable mode. --no-deps: PyPI has unrelated packages with the same names.
+# Install Isaac Gym and the official ABS packages in editable mode.
+# --no-deps: PyPI has unrelated packages with the same names.
 set -euo pipefail
 source "$(dirname "$0")/env.sh"
 for p in isaacgym/python official/training/rsl_rl official/training/legged_gym; do

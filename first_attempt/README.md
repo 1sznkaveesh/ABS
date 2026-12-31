@@ -1,20 +1,17 @@
-# Agile But Safe: can the safety switch keep learning?
+# First attempt: can the safety network keep learning?
 
-My first attempt with [Agile But Safe](https://agile-but-safe.github.io) (ABS, He et al., RSS 2024,
-[arXiv:2401.17583](https://arxiv.org/abs/2401.17583)), from August 2026. It stands on its own: the [rest of this
-repository](..) is the later work, a full reproduction and moving obstacles, and uses none of it. The
-[project page](https://1sznkaveesh.github.io/projects/abs.html) tells the whole story.
+My first attempt with [Agile But Safe](https://agile-but-safe.github.io) (ABS), from August 2026. The rest of this repository
+is later work and uses none of it.
 
-ABS lets a Unitree Go1 sprint through obstacles. A small **safety network** watches the run and hands control to a careful
-**recovery policy** when it expects a crash. It learned from goals 6 to 7.5 m away. The question: when goals lie farther
-away, 9 to 11 m, can the network keep learning from the robot's own runs?
+The safety network of ABS hands control to the recovery policy when it expects a crash. It learned from goals 6 to 7.5 m away.
+Can it keep learning from the robot's own runs when goals lie farther away, 9 to 11 m?
 
-**Answer: not safely in this way.** Retraining made the network less careful in the runs it was built for, with both walking
+**Not safely in this way.** Afterwards the robot crashed more often in the runs the network was built for, with both walking
 policies I tested.
 
 ## Results
 
-Simulation, 1,000 robots, three evaluation seeds that played no part in training or fitting. All numbers are percent of runs.
+1,000 robots in simulation and three evaluation seeds that played no part in training, in percent of runs:
 
 | Walking policy | Goals | Network | Arrives | Crashes | Crashes without warning |
 |---|---|---|---:|---:|---:|
@@ -29,39 +26,19 @@ Simulation, 1,000 robots, three evaluation seeds that played no part in training
 
 *Without warning* means that the recovery policy never took over during the run.
 
-- **Normal goals get worse with both policies.** More robots arrive, but more crash.
-- **Far goals get better with policy 1 only.** The original network of policy 2 had no problem there to repair.
-- **Recovery hides the lesson.** While it catches the robot, almost no crash is left to learn from. Data from runs with
-  recovery made policy 1 crash in 14.5% of the normal runs, data from runs without it in 7.2%.
-- **No repair met all limits.** Set beforehand, they were at most 0.20% (normal) and 0.10% (far) crashes without warning, and at
-  least 77% and 55% arrivals. Better data, staying closer to the original network, a new threshold and a recovery that stays on
-  each miss at least one of them.
+- With policy 1, far goals get better. The original network of policy 2 had no problem there to repair.
+- The recovery policy hides the lesson. While it catches the robot, almost no crash is left to learn from. Data from runs with
+  it made policy 1 crash in 14.5% of the normal runs, data from runs without it in 7.2%.
+- I also tried better data, a training target tied to the original network, a new threshold and a recovery that stays on. Each
+  missed at least one of the limits I had set beforehand.
 
-[`results/results.csv`](results/results.csv) has every version that was tested, with all runs of the three seeds together.
+[`results.csv`](results.csv) has every version that was tested.
 
 ## Method
 
 Only the last layer of the safety network learns (65 numbers). Half of each batch comes from new runs to far goals, the other
-half from 2 million stored steps of normal runs. The recovery policy is switched off in both. There are three rounds of 45,000
+half from 2 million stored steps of normal runs, both with the recovery policy switched off. There are three rounds of 45,000
 steps, and the target is the one of the official code.
-
-| Script | What it does |
-|---|---|
-| `record.py` | Drives with the original system and records what the safety network sees and says |
-| `build_data.py`, `build_better_data.py` | Pick the stored steps, as recorded or with crashes added |
-| `retrain.py` | Trains the last layer, also with a target tied to the original network |
-| `fit_threshold.py`, `fit_threshold_retrained.py` | Fit a new switching threshold |
-| `evaluate.py`, `evaluate_rule.py` | Test a network, also with other switching rules |
-| `compare_data.py`, `compare_targets.py`, `judge_policy2.py` | Compute the results |
-| `run_policy2.sh` | Every step for walking policy 2, in order |
-
-The scripts run the [official code](https://github.com/LeCAR-Lab/ABS) (commit `9b95329`) and change it only in memory. They
-expect it as `repo/` in the folder `ABS_ROOT`, and a folder `/tmp/abs`. They were renamed and tidied after the study, which
-changed nothing they compute. [`networks/`](networks) holds the safety networks of both policies before and after retraining.
-
-Short names in the code: `RA` is the safety network, `IID` are normal goals and `S5` far ones. `A` is the original network,
-`Coff` or `O/O` the retrained one, `Ctau` the retrained one with a new threshold, `SPCER` the better data, `CTRL` the walking
-policy alone.
 
 ## Mistakes in the code
 
@@ -74,13 +51,7 @@ I found two when I went through it again. The numbers above are what the code re
 
 ## Limits
 
-- Simulation only, two walking policies, one retraining run for each, one kind of change (farther goals).
-- The walking policies had 3,000 and 2,000 of the 4,000 training iterations of the official code.
-- The walking policies and the recordings no longer exist. The scripts show what was done, but the exact numbers cannot be
-  computed again.
-- Two side tests in `results/results.csv`, with crashes added to the steps with recovery and with matched goal distances, used a
-  script that is not kept here.
-- Other ways to retrain, such as the whole network or far more data, were not tested.
-
-ABS is the work of its authors and licensed under CC BY-NC 4.0. Apart from the few lines that the scripts replace, their code
-is not included here.
+There were only two walking policies, with 3,000 and 2,000 of the 4,000 training iterations of the official code, and one
+retraining for each. The policies and the recordings no longer exist, so the numbers cannot be computed again. That is why the
+code is not kept here either. It is in [commit `b161319`](https://github.com/1sznkaveesh/ABS/tree/b161319/first_attempt), except
+for the script of two side tests in `results.csv`, with crashes added to the steps with recovery and with matched goal distances.

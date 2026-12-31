@@ -22,7 +22,8 @@ def main():
     collides = {name: s[:, 1].mean() for name, s in share.items()}
     for name, s in share.items():
         print(
-            f"{name:34} arrives {s[:, 0].mean():5.1f} {s[:, 0].round(1).tolist()}  collides {s[:, 1].mean():5.1f} {s[:, 1].round(1).tolist()}"
+            f"{name:34} arrives {s[:, 0].mean():5.1f} {s[:, 0].round(1).tolist()}  "
+            f"collides {s[:, 1].mean():5.1f} {s[:, 1].round(1).tolist()}"
         )
     worst = collides["memory, whole system"]
     gap = worst - collides["truth, whole system"]

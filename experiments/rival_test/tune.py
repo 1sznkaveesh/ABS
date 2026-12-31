@@ -73,7 +73,8 @@ def main():
         final = errors(torch.cat([start[None], best]), steps, test)
         found[world] = dict(zip(SETTINGS, [round(v, 4) for v in best[final[1:].argmin()].tolist()]))
         print(
-            f"{world}: error {final[1:].min():.4f} (before tuning {final[0]:.4f}, all standing {errors_of_nothing(steps, test):.4f}) with {found[world]}",
+            f"{world}: error {final[1:].min():.4f} "
+            f"(before tuning {final[0]:.4f}, all standing {errors_of_nothing(steps, test):.4f}) with {found[world]}",
             flush=True,
         )
     with open(f"{HERE}/settings.json", "w") as file:

@@ -44,7 +44,8 @@ def main():
         names = f["networks"]
         limits[os.path.basename(path)[13]] = dict(zip(names.tolist(), limit.tolist()))
         print(
-            f"{os.path.basename(path)}: {hits} hits by a walking obstacle in view; warned 0.5 s before, and the limit for 5% false alarms: "
+            f"{os.path.basename(path)}: {hits} hits by a walking obstacle in view; "
+            f"warned 0.5 s before, and the limit for 5% false alarms: "
             + ", ".join(f"{n} {100 * q:.0f}% ({l:.2f})" for n, q, l in zip(names, share[1], limit))
         )
     with open(f"{HERE}/limits.json", "w") as file:

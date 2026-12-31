@@ -1,6 +1,6 @@
 """The learned networks of the last comparison. Usage: rivals.py clear|noisy KIND, with IN the recording to learn
-from, JUDGE the one to judge, TRUTH the networks of ../safety_test and OUT the file to write. KIND is "ours",
-"memory, imitates" or "memory, whole". Needs no simulator.
+from, TRUTH the networks of ../safety_test and OUT the file to write. KIND is "ours", "memory, imitates" or
+"memory, whole". Needs no simulator.
 """
 
 import os, sys

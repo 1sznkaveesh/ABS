@@ -36,7 +36,7 @@ def entered(steps):
 
 
 def kind(steps):
-    """What the robot did in its last 2 seconds.."""
+    """What the robot did in its last 2 seconds."""
     end = steps[-LAST:]
     if np.hypot(*(end[:, :2] - end[-1, :2]).T).max() <= 0.5:  # it stayed within half a metre
         if (np.diff(end[:, 4]) > 0).sum() >= 2:

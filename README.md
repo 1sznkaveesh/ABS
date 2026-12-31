@@ -19,7 +19,7 @@ wrong with it, and this version.
 1. **The full system is reproduced** with the official code: 76.7% arrivals and 4.5% collisions (paper: 79.1 and 5.7).
 2. **Most failures are robots that get stuck**, not crashes. Remembering what the rays have seen and planning a way around
    it raises arrivals from 76.1% to 94.7%.
-3. **When a quarter of the obstacles walks, collisions rise from 3.9% to 38.0%.** The safety network cannot see motion and
+3. **When a quarter of the obstacles walk, collisions rise from 3.9% to 38.0%.** The safety network cannot see motion and
    warns too late.
 4. **Estimating the obstacles' speeds from past rays cuts this to 20.6%.** Of these 17.4 points, 7.0 come from
    retraining among walking obstacles alone and 10.4 from the estimate.
@@ -73,7 +73,7 @@ not take this further.
 
 ## 3. Obstacles that move
 
-A quarter of the obstacles walks straight ahead at 1.34 m/s, the measured speed of people, and never gives way. Original
+A quarter of the obstacles walk straight ahead at 1.34 m/s, the measured speed of people, and never give way. Original
 ABS then collides in 38.0% of the runs.
 
 **Why.** Twelve safety networks learned from the same steps and differ only in what they see and how they learn
@@ -121,7 +121,7 @@ for each network, and the maps used during development. Nothing here was tested 
 | [`experiments/swap_test`](experiments/swap_test) | Alarm of one network, evasive search of another |
 | [`experiments/memory_test`](experiments/memory_test) | Networks that use the past: danger directly, or estimated speeds |
 | [`experiments/rival_test`](experiments/rival_test) | The last comparison: speed estimate, Kalman tracker, memory that learns the danger directly |
-| [`first_attempt/`](first_attempt) | The study of August 2026, separate from everything above |
+| [`first_attempt/`](first_attempt) | What I tried first, in August 2026, and its results |
 
 Each experiment has a `run.sh` that runs it and writes its numbers as JSON files. `figures/moving_obstacles.py` draws the
 figure above. The recordings and networks of the experiments are too large to keep here.
@@ -157,13 +157,14 @@ each step writes the limits that the next one uses.
 
 Before this, in August 2026, I tried to let the safety network keep learning from the robot's own runs when goals are farther
 away than in its training. With both walking policies I used then, retraining raised the collisions at normal distances (5.1 →
-7.2% and 10.3 → 15.1%). It repaired far goals with one policy only, and the other had no failure to repair. The code, the
-results and the mistakes I found in it are in [`first_attempt`](first_attempt).
+7.2% and 10.3 → 15.1%). It repaired far goals with one policy only, and the other had no failure to repair. The results
+and the mistakes I found in my code are in [`first_attempt`](first_attempt).
 
 ## Credit
 
-ABS is the work of Tairan He, Chong Zhang, Wenli Xiao, Guanqi He, Changliu Liu and Guanya Shi. Their code is licensed under
-CC BY-NC 4.0 and is not included here, apart from a few lines quoted in the scripts of the first attempt.
+ABS is the work of Tairan He, Chong Zhang, Wenli Xiao, Guanqi He, Changliu Liu and Guanya Shi. Their
+[code](https://github.com/LeCAR-Lab/ABS) is licensed under CC BY-NC 4.0 and is not included here, apart from a few lines in
+[`test_networks.py`](experiments/safety_test/test_networks.py) that check my version of the training against theirs.
 
 ```bibtex
 @inproceedings{he2024agile,
